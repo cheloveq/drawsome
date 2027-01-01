@@ -118,6 +118,25 @@ async function clickVoteByText(page, text) {
   assert.ok(clicked, `vote card for "${text}" should be clickable`);
 }
 
+async function checkSticker(page, selector, widths) {
+  const original = page.viewportSize();
+  const sticker = page.locator(selector);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: original.height });
+    const aligned = await sticker.evaluate(async el => {
+      await document.fonts.ready;
+      const label = el.querySelector('span');
+      const a = el.getBoundingClientRect(), b = label.getBoundingClientRect();
+      return b.width > 0 && Math.abs(a.width - a.height) < 1 &&
+        Math.abs(a.left + a.right - b.left - b.right) < 2 &&
+        Math.abs(a.top + a.bottom - b.top - b.bottom) < 2 &&
+        Math.hypot(label.scrollWidth, label.scrollHeight) <= el.clientWidth;
+    });
+    if (!aligned) errors.push(`${selector} text off-center or outside circle at ${width}px`);
+  }
+  await page.setViewportSize(original);
+}
+
 function money(n) {
   return Math.round(n).toLocaleString('en-US');
 }
@@ -135,6 +154,8 @@ try {
   host = await hostContext.newPage();
   attachDiagnostics(host, 'host', errors);
 
+  await host.goto(`${BASE}/`);
+  await checkSticker(host, '.art-sticker', [320, 390, 768, 1024, 1440, 1920]);
   await host.goto(`${BASE}/host`, { waitUntil: 'domcontentloaded' });
   await host.waitForSelector('#qrSlot svg', { timeout: TIMEOUT });
   await hostWait('lobby');
@@ -542,6 +563,7 @@ try {
   const sortedScores = NAMES.map((n) => expected[n]).sort((a, b) => b - a);
   ok(podiumScores.slice().sort((a, b) => b - a).every((score, i) => score === sortedScores[i]), 'podium scores match expected totals');
   ok((await host.locator('.final-stamp').count()) === 1, 'finale shows the legendary stamp');
+  await checkSticker(host, '.final-stamp', [1024, 1440, 1920]);
   await shot(host, 'host-10-final');
 
   for (const p of active) {
