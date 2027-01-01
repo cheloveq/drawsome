@@ -29,10 +29,10 @@ try {
    if(mode==='endless'&&r===2&&j===0)await p.locator('button.vote-card:enabled').filter({hasNotText:titles[1-j]}).click();
    else await p.locator('button.vote-card').filter({hasText:titles[1-j]}).click();
    await phase('reveal');
-   if(mode==='coop') assert.equal(await h.locator('.answer-result').evaluateAll(rows=>rows.flatMap(row=>row.getAnimations()).length),0);
+   if(mode==='coop') assert.ok(await h.locator('.answer-result').evaluateAll(rows=>rows.flatMap(row=>row.getAnimations()).every(a=>a.effect.getKeyframes().every(k=>k.transform==='none'))));
    if(mode==='endless') {
      const delays=await h.locator('.answer-result').evaluateAll(rows=>rows.map(row=>row.getAnimations().find(a=>a.effect.getTiming().duration===240)?.effect.getTiming().delay));
-     assert.deepEqual(delays.sort((a,b)=>a-b),[0,350,700]);await h.click('#instant');
+     delays.sort((a,b)=>a-b);assert.equal(delays.length,3);assert.equal(delays[0],0);assert.ok(delays[1]>=1100&&delays[2]-delays[1]>=1100);await h.click('#instant');
    }
    await h.click('[data-expected=reveal]');
  }

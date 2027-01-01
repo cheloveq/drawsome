@@ -1,6 +1,12 @@
 /* Drawsome shared client helpers. No framework, no build step. */
 (function () {
   'use strict';
+  // Keep the viewport still. Canvas pointer and wheel handlers own artwork zoom.
+  document.documentElement.style.touchAction='pan-x pan-y';
+  for(const name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+  document.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault();},{passive:false});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault();});
 
   const store = {
     get(key, fallback = null) {
@@ -320,6 +326,16 @@
     }
 
     const sounds = {
+      ink(){ // rubber stamp and bright snap
+        tone(215,0,.15,'triangle',.17,65);tone(1260,.035,.075,'sine',.075,680);
+      },
+      fake(){ // a little sideways whistle
+        tone(480,0,.15,'sine',.105,1030);tone(960,.105,.14,'triangle',.08,520);
+      },
+      vote(){ // two crisp confirmation pips
+        tone(740,0,.09,'triangle',.115);tone(1480,.075,.16,'sine',.085);
+      },
+      boot(){tone(1120,0,.065,'square',.028);tone(510,.075,.09,'square',.023);},
       unlock() {
         ensure();
       },

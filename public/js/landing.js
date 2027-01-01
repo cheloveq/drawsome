@@ -11,10 +11,25 @@
       const label = btn.querySelector('.btn-label');
       if (label) label.textContent = 'Setting the table';
       else btn.firstChild.textContent = 'Setting the table ';
-      window.location.href = '/host';
+      window.location.href = '/host?new=1';
     });
   });
 
+  function showSavedRoom() {
+    const saved = window.DS.store.get('drawsome.host', null);
+    const resume = document.getElementById('resumeHost');
+    resume.hidden = !(saved?.key && /^[A-Z]{4}$/.test(saved.code));
+    if (!resume.hidden) resume.textContent = `Resume room ${saved.code} →`;
+  }
+  window.addEventListener('pageshow', () => {
+    showSavedRoom();
+    for (const btn of hostButtons) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      (btn.querySelector('.btn-label') || btn.firstChild).textContent = 'Host a new game ';
+    }
+  });
+  window.addEventListener('storage', showSavedRoom);
   const form = document.getElementById('joinForm');
   const input = document.getElementById('codeInput');
   const error = document.getElementById('joinError');

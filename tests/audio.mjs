@@ -27,6 +27,7 @@ try {
   await h.goto(base+'/host');await h.waitForSelector('#hostApp[data-phase=lobby]');
   assert.equal(await h.locator('#audioBtn').count(),1,'host audio mixer');
   await h.click('#audioBtn');await h.uncheck('#audioEffects');
+  await h.selectOption('#narrator','browser'); // Keep testing the original speech fallback.
   await h.fill('#audioMaster','50');await h.fill('#audioVoiceLevel','80');
   await h.check('#audioRules');await h.click('#hearRules');
   await h.waitForFunction(()=>started.some(t=>t.includes('Classic')));

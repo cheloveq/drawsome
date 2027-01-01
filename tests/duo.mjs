@@ -49,7 +49,7 @@ try {
      await host.click('#instant');assert.ok(await host.isHidden('#instant'));
    }
    await p.waitForSelector('.pview--reveal');
-   assert.match(await p.innerText('.pview--reveal'),/Drawsome decoy/);
+   await p.getByText('Drawsome decoy',{exact:true}).waitFor();
    if(i && !process.env.MANUAL){
      await host.click('#pauseBtn');await p.waitForSelector('#pausedNotice');
      await p.reload();await p.waitForSelector('#pausedNotice');
@@ -58,9 +58,9 @@ try {
    const btn=host.locator('[data-expected=reveal]');await host.waitForTimeout(500);
    console.log('reveal',i+1,await btn.innerText(),await btn.boundingBox(),'selectable answers',choices.at(-1));
    if(process.env.MANUAL) await btn.click();
-   else if(!i) await host.waitForSelector('#hostApp[data-phase=describe]',{timeout:11500});
+   else if(!i) await host.waitForSelector('#hostApp[data-phase=describe]',{timeout:18500});
  }
- await host.waitForSelector('#hostApp[data-phase=scores]',{timeout:11500});
+ await host.waitForSelector('#hostApp[data-phase=scores]',{timeout:18500});
  for(const p of phones){await p.waitForSelector('.pview--scores');const text=await p.innerText('.pview--scores');assert.match(text,/June/);assert.match(text,/Kai/);}
  const moves=await host.evaluate(()=>window.moves);
  assert.match(await host.locator('.board-row').first().innerText(),/Kai/);

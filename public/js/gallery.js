@@ -71,7 +71,7 @@
     const next=s.nextStep==='final'?'Show results':'Next round';
     return `<section class="${host?'scene':'pview'} ${host?'scene':'pview'}--${s.phase}"><div class="team-result"><p class="kicker">${team?'Co-op':'Telephone'}</p><h1>${label}</h1><p>${info}</p>
     ${final?`${window.DS.fanAward(s)}<button id="showGallery" class="btn btn--yellow">${team?'Gallery & awards':'View chains'}</button>`:''}
-    ${host?(final?'<button class="btn" data-action="again">Play again</button>':`<button class="btn btn--yellow" data-action="advance" data-expected="scores">${next}</button>`):'<p>Waiting for the host</p>'}</div></section>`;
+    ${host?(final?'<button class="btn" data-action="again">Play again</button>':`<button class="btn btn--yellow" data-action="advance" data-expected="scores">${next}</button>`):final?'<p>Waiting for the host</p>':'<p>Continuing at zero</p>'}</div></section>`;
   };
   window.bindGallery=s=>{
     if(s.settings.mode==='telephone' && s.phase==='describe') {

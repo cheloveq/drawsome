@@ -23,14 +23,8 @@ const MAX_LIE = 64;
 const MAX_BODY_BYTES = 3_500_000;
 const STORAGE_KEY = 'room';
 
-const AVATARS = ['🐙', '🦩', '🍕', '👻', '🐸', '🦖', '🌮', '👾', '🦑', '🐝', '🪩', '🐌'];
-const COLORS = ['#FFC53D', '#FF6B57', '#3ED2B9', '#6AA7FF', '#FF8FBE', '#B59BFF', '#9BE564', '#FF9F45'];
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const DEFAULT_SETTINGS = { rounds: 3, lastChance: true, clean: true, pace: 'normal' };
-const DURATIONS = {
-  normal: { draw: 90, describe: 45, choose: 30 },
-  quick: { draw: 40, describe: 22, choose: 16 },
-};
 
 // ---------------------------------------------------------------------------
 // Errors and small utilities
@@ -129,21 +123,21 @@ function normalizeSettings(input) {
     clean: typeof s.clean === 'boolean' ? s.clean : true,
     pace: s.pace === 'quick' ? 'quick' : 'normal',
     mode: party.mode(s.mode),
+    timers: party.timers(s.timers),
   };
 }
 
 function phaseSeconds(room, phase) {
-  if(room.settings.mode==='speed') return {draw:25,describe:15,choose:10}[phase];
-  return DURATIONS[room.settings.pace === 'quick' ? 'quick' : 'normal'][phase];
+  return party.timing(room.settings)[phase];
 }
 
 function pickAvatar(room) {
   const used = new Set([...room.players.values()].map((p) => p.avatar));
-  return AVATARS.find((a) => !used.has(a)) || AVATARS[room.players.size % AVATARS.length];
+  return party.emojis.find(a => !used.has(a));
 }
 
 function pickColor(room) {
-  return COLORS[room.players.size % COLORS.length];
+  return party.color(room);
 }
 
 function newRoomCode() {
@@ -690,10 +684,12 @@ export class Room extends DurableObject {
     const room = this.room;
     if (!room || !room.deadline) return;
     room.timer = null;
+    party.lockDrafts(room,normAnswer);
     if (room.phase === 'draw') this.endDraw(room);
     else if (room.phase === 'describe') this.endDescribe(room);
     else if (room.phase === 'choose') this.endChoose(room);
     else if (room.phase === 'reveal') this.advanceReveal(room);
+    else if (room.phase === 'scores') this.advanceScores(room);
   }
 
   // ----- HTTP / WebSocket entry -----
@@ -736,6 +732,12 @@ export class Room extends DurableObject {
     const method = request.method || 'GET';
     const body = method === 'POST' ? await readJson(request) : {};
 
+    if (method === 'POST' && action === 'control') {
+      requireHost(room, body.hostKey);
+      party.control(room, body, fail, () => this.resetToLobby(room, true), () => this.advanceScores(room));
+      await this.persistChain;
+      return jsonResponse(200, {ok:true});
+    }
     if (method === 'POST' && action === 'pause') {
       requireHost(room, body.hostKey);
       setPaused(room, body, fail, ms => this.armTimerAt(room, ms));
@@ -797,39 +799,58 @@ export class Room extends DurableObject {
       });
     }
 
+    if (method === 'POST' && action === 'draft') {
+      party.draft(room,getPlayer(room,body.playerId,body.token),body,fail,parseImage,collapse);
+      this.persistNow();
+      await this.persistChain;
+      return jsonResponse(200,{ok:true});
+    }
+    if (method === 'POST' && action === 'profile') {
+      const p = getPlayer(room, body.playerId, body.token);
+      party.profile(room, p, body, fail, collapse, MAX_NAME);
+      if (body.leave === true) {
+        for (const sub of this.subs) if (sub.playerId === p.id && sub.ws.readyState === 1) sub.ws.close(1000, 'Left lobby');
+      }
+      this.broadcast(room);
+      await this.persistChain;
+      return jsonResponse(200, {ok:true});
+    }
     if (method === 'POST' && action === 'draw') {
       const p = getPlayer(room, body.playerId, body.token);
+      party.checkTurn(room,p,body,fail);
       this.submitDrawing(room, p, body.image);
       return jsonResponse(200, { ok: true });
     }
 
     if (method === 'POST' && action === 'lie') {
       const p = getPlayer(room, body.playerId, body.token);
+      party.checkTurn(room,p,body,fail);
       this.submitLie(room, p, body.text);
       return jsonResponse(200, { ok: true });
     }
 
-    if (method === 'POST' && ['library','suggest','heart','react','face'].includes(action)) {
-      if (action === 'library') requireHost(room, body.hostKey);
+    if (method === 'POST' && ['library','suggest','heart','react','face','swap'].includes(action)) {
+      const data = action === 'library' ? party.lobbyAuth(room, action, body, requireHost, getPlayer, fail) : body;
       const player = action === 'library' ? null : getPlayer(room, body.playerId, body.token);
-      party.change(room, action, body, player, fail, normAnswer);
+      party.change(room, action, data, player, fail, normAnswer);
       this.broadcast(room);
       return jsonResponse(200, { ok: true });
     }
     if (method === 'POST' && action === 'vote') {
       const p = getPlayer(room, body.playerId, body.token);
+      party.checkTurn(room,p,body,fail);
       this.submitVote(room, p, body.answerId);
       return jsonResponse(200, { ok: true });
     }
 
     if (method === 'POST' && action === 'start') {
-      requireHost(room, body.hostKey);
-      this.startGame(room,body.recent);
+      const data = party.lobbyAuth(room, action, body, requireHost, getPlayer, fail);
+      this.startGame(room,data.recent);
       return jsonResponse(200, { ok: true });
     }
 
     if (method === 'POST' && action === 'settings') {
-      requireHost(room, body.hostKey);
+      party.lobbyAuth(room, action, body, requireHost, getPlayer, fail);
       if (room.phase !== 'lobby') fail(409, 'Settings can only be changed in the lobby.');
       room.settings = normalizeSettings({ ...room.settings, ...(body.settings || {}) });
       this.broadcast(room);
@@ -934,15 +955,17 @@ export class Room extends DurableObject {
     for (const p of active) {
       const prompt = room.settings.mode==='double' ? `${deck.pop()} + ${deck.pop()}` : deck.pop();
       if (!prompt) throw new Error('Prompt deck ran dry');
-      room.prompts.set(p.id,room.relay?.get(p.id)||prompt);
+      room.prompts.set(p.id,party.lower(room.relay?.get(p.id)||prompt));
     }
     room.phase = 'draw';
+    room.drafts = new Map();
     this.armTimer(room, phaseSeconds(room, 'draw'));
     this.broadcast(room);
   }
 
   endDraw(room) {
     if (room.phase !== 'draw') return;
+    room.drafts?.clear();
     this.clearTimer(room);
     const active = activePlayers(room);
     room.drawings = active.map((p) => ({
@@ -975,10 +998,14 @@ export class Room extends DurableObject {
 
   endDescribe(room) {
     if (room.phase !== 'describe') return;
+    room.drafts?.clear();
     this.clearTimer(room);
     const d = currentDrawing(room);
     const answers = [{ id: `a_${token(5)}`, text: d.prompt, isReal: true, authorId: d.artistId }];
-    if(room.settings.mode==='telephone') return party.relay(room,d,activePlayers(room))?this.beginDescribe(room):this.broadcast(room);
+    if(room.settings.mode==='telephone') {
+      if(party.relay(room,d,activePlayers(room)))return this.beginDescribe(room);
+      this.armTimer(room,12);return this.broadcast(room);
+    }
     for (const [authorId, text] of d.lies) {
       answers.push({ id: `a_${token(5)}`, text, isReal: false, authorId });
     }
@@ -1038,7 +1065,8 @@ export class Room extends DurableObject {
       voterCount: d.votes.size,
     };
     room.phase = 'reveal';
-    if (room.drawings.length === 2 || room.drawingIndex === room.drawings.length - 1) this.armTimer(room, 10);
+    party.settle(room,d);
+    this.armTimer(room, party.revealTime(room,d));
     this.broadcast(room);
   }
 
@@ -1061,6 +1089,7 @@ export class Room extends DurableObject {
     }
     room.nextStep = room.settings.mode==='endless'?'next-round':next;
     room.phase = 'scores';
+    this.armTimer(room,12);
     this.broadcast(room);
   }
 
@@ -1105,8 +1134,13 @@ export class Room extends DurableObject {
     }
   }
 
-  resetToLobby(room) {
-    if (room.phase !== 'final') fail(409, 'Finish the current game before starting over.');
+  resetToLobby(room, restart = false) {
+    if (!restart && room.phase !== 'final') fail(409, 'Finish the current game before starting over.');
+    room.pausedMs = 0;
+    room.gameEpoch = (room.gameEpoch || 0) + 1;
+    room.drafts?.clear();
+    room.fans = new Map();
+    room.relay = new Map();
     this.clearTimer(room);
     room.phase = 'lobby';
     room.started = false;
@@ -1140,6 +1174,7 @@ export class Room extends DurableObject {
     if (room.phase !== 'draw') fail(409, 'Drawing time is over. Hang tight for the next round.');
     const image = parseImage(dataUrl);
     room.drawSubs.set(p.id, image);
+    party.receipt(room,'ink');
     const pending = activePlayers(room).filter((x) => x.connected && !room.drawSubs.has(x.id));
     if (pending.length === 0) this.endDraw(room);
     else this.broadcast(room);
@@ -1150,7 +1185,7 @@ export class Room extends DurableObject {
     if (room.phase !== 'describe') fail(409, 'That drawing is no longer taking fake answers.');
     const d = currentDrawing(room);
     if (!d || d.artistId === p.id) fail(403, 'Artists sit out the lying for their own drawing.');
-    const text = collapse(rawText);
+    const text = party.lower(collapse(rawText));
     if (!text || charLength(text) > MAX_LIE) fail(400, `Keep your lie between 1 and ${MAX_LIE} characters.`);
     const normalized = normAnswer(text);
     if (!normalized) fail(400, 'Try a lie with at least one letter or number.');
@@ -1161,6 +1196,7 @@ export class Room extends DurableObject {
       }
     }
     d.lies.set(p.id, text);
+    party.receipt(room,'fake');
     const pending = activePlayers(room).filter((x) => x.id !== d.artistId && x.connected && !d.lies.has(x.id));
     if (pending.length === 0) this.endDescribe(room);
     else this.broadcast(room);
@@ -1171,11 +1207,11 @@ export class Room extends DurableObject {
     if (room.phase !== 'choose') fail(409, 'Voting for this drawing is closed.');
     const d = currentDrawing(room);
     if (!d || d.artistId === p.id) fail(403, 'The artist does not get a vote on their own drawing.');
-    if (d.votes.has(p.id)) fail(409, 'Your pick is already locked in.');
     const answer = d.answers.find((a) => a.id === String(answerId || ''));
     if (!answer) fail(400, 'That answer is no longer on the board.');
     if (!answer.isReal && answer.authorId === p.id) fail(400, "You can't vote for your own lie.");
     d.votes.set(p.id, answer.id);
+    party.receipt(room,'vote');
     const pending = activePlayers(room).filter((x) => x.id !== d.artistId && x.connected && !d.votes.has(x.id));
     if (pending.length === 0) this.endChoose(room);
     else this.broadcast(room);

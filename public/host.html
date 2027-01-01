@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#17120f">
   <meta name="robots" content="noindex">
   <title>Host screen · Drawsome</title>
@@ -19,6 +19,7 @@
       <a class="brand brand--light" href="/" aria-label="Drawsome home">drawsome<span>.</span></a>
       <div class="host-bar__right">
         <button type="button" class="host-tool" id="libraryBtn" hidden>Word library</button>
+        <button type="button" class="host-tool" id="timingBtn" hidden>Timers</button>
         <select id="gameMode" class="host-tool" style="background:#fff9e9;color:#241e32" aria-label="Game mode" hidden>
           <option value="classic">Classic</option><option value="speed">Speed Draw</option><option value="line">One Line</option><option value="blind">Blind Artist</option><option value="double">Double Trouble</option><option value="inside">Inside Jokes</option>
           <option value="telephone">Telephone</option><option value="endless">Endless</option><option value="coop">Co-op</option>
@@ -26,7 +27,7 @@
         <strong id="stageClock" role="timer" data-time hidden>--:--</strong>
         <button id="pauseBtn" class="host-tool" type="button" hidden><span>Pause</span></button>
         <span class="host-chip host-chip--phase" id="roundChip">Lobby</span>
-        <span class="host-chip host-chip--room" id="roomChip" hidden>Room ····</span>
+        <button type="button" class="host-chip host-chip--room" id="roomChip" aria-haspopup="dialog" title="Game controls: restart, advance or host a new room" hidden>Room ····</button>
         <button class="host-tool" id="fullscreenBtn" type="button">Fullscreen</button>
         <button class="host-tool" id="audioBtn" type="button" aria-haspopup="dialog">Audio</button>
         <button class="host-tool" id="muteBtn" type="button" aria-pressed="false">Mute</button>
@@ -34,10 +35,40 @@
     </header>
 
     <dialog id="joinPoster" aria-label="Scan to join"><form method="dialog"><div></div><strong></strong><button class="btn btn--ink">Back to lobby</button></form></dialog>
+    <dialog id="savedGame" aria-labelledby="savedTitle">
+      <form method="dialog">
+        <h2 id="savedTitle">Ready to host?</h2>
+        <p>Start with a fresh code or return to your last room on this browser.</p>
+        <button class="btn btn--yellow" value="new">Host a new game</button>
+        <button class="btn btn--ink" value="resume" id="returnToRoom">Resume room</button>
+        <a href="/">Back to home</a>
+      </form>
+    </dialog>
+    <dialog id="gameControls" aria-labelledby="gameHeading">
+      <form method="dialog">
+        <h2 id="gameHeading">Game controls</h2>
+        <p id="gameHelp"></p>
+        <div id="gameOptions">
+          <button type="button" id="nextRound">Start next round</button>
+          <button type="button" id="restartGame">Restart with this group</button>
+          <button type="button" id="endGame">End game now</button>
+          <button type="button" id="freshRoom">Host a new room</button>
+        </div>
+        <button type="button" id="confirmGameAction" hidden>Confirm</button>
+        <button id="cancelGameAction" autofocus>Cancel</button>
+      </form>
+    </dialog>
     <dialog id="audioPanel" aria-labelledby="audioTitle">
       <form method="dialog">
         <header><h2 id="audioTitle">Host audio</h2><button id="audioDone" autofocus>Done</button></header>
         <p>Shared screen only · Saved on this browser</p>
+        <div class="castControls">
+          <label for="narrator">Narrator</label>
+          <select id="narrator"><option value="shuffle">Shuffle · All voices</option></select>
+          <button type="button" id="previewActor">Preview</button>
+        </div>
+        <p id="castHint"></p>
+        <audio id="voiceClip" preload="none"></audio>
         <div id="audioMix"></div>
         <button type="button" id="hearRules">Play mode rules</button>
         <p id="audioStatus" role="status"></p>
@@ -50,7 +81,7 @@
       <label>Review prompts on <select id="moderator"></select></label>
       <p>Choose your phone to hide the list here. Custom prompts bypass the clean filter.</p>
       <div class="word-line"><select id="savedLists" aria-label="Saved libraries"></select><button id="loadList">Load</button><button id="forgetList">Forget</button></div>
-      <form class="word-line" id="editWord"><input id="wordText" aria-label="Prompt" maxlength="48" placeholder="A penguin on jury duty" required><button id="wordSave">Add</button><button type="button" id="wordCancel" hidden>Cancel</button></form>
+      <form class="word-line" id="editWord"><input id="wordText" autocapitalize="off" aria-label="Prompt" maxlength="48" placeholder="a penguin on jury duty" required><button id="wordSave">Add</button><button type="button" id="wordCancel" hidden>Cancel</button></form>
       <small id="wordStatus" role="status"></small>
       <ol id="words"></ol>
     </dialog>
@@ -83,6 +114,9 @@
   <script src="/js/shared.js"></script>
   <script src="/js/gallery.js"></script>
   <script src="/js/library.js"></script>
+  <script src="/js/cast.js"></script>
+  <script src="/js/dialogue.js"></script>
+  <script src="/js/pacing.js"></script>
   <script src="/js/audio.js"></script>
   <script src="/js/host.js"></script>
 </body>

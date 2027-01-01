@@ -37,7 +37,9 @@
 ### Make it yours
 
 - **Word library:** collect up to 200 prompts of 48 characters each. Select a moderator's phone before inviting suggestions to keep the entries off the shared screen. The host browser still receives the list and can save, edit or reuse it. The clean filter covers built-in prompts only.
-- **Host audio:** open **Audio** to set master, music, voice and effects levels. Play the rules in the lobby or enable automatic introductions. Phase calls, spoken time warnings, music and effects switch independently. Music softens under speech. English voices depend on the browser and OS. Only scripted lines and public numbers are spoken.
+- **Host audio:** open **Audio** to set master, music, voice and effects levels. Play the rules in the lobby or enable automatic introductions. Phase calls, spoken time warnings, music and effects switch independently. Music softens under speech. Shuffle the bundled narrators or lock a favorite. Rob, the wannabe robot, uses browser speech where available. Only scripted lines and public numbers are spoken.
+- **Lobby and timers:** the first player can help configure and start the game. Normal gives 3 minutes to draw, 60 seconds to bluff and 45 seconds to vote. The reveal shows the truth last. Turns can close early when everyone submits.
+- **On your phone:** pinch to zoom the canvas, edit a submission while its turn is open, and pick a Fan Favorite after voting. Resubmit edits before the turn closes or the original entry counts.
 - **Party controls:** pause the clock, reconnect after a refresh, sketch an avatar, react during reveals or skip the reveal animation. Reduced motion is respected.
 
 <details>

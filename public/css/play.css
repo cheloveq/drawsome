@@ -99,7 +99,18 @@ body.play-page::after {
   white-space: nowrap;
 }
 
+.profileBox {width:min(94vw,390px);max-height:92dvh;overflow:auto;margin:auto;padding:16px;background:var(--cream);color:var(--ink);border:2px solid;border-radius:20px;text-align:center}
+.profileBox::backdrop {background:#130e20bb}
+.profileBox p:not(:empty),#newName {margin:12px 0;line-height:1.4}
+.profileBox .btn {width:100%;margin-top:8px}
+#emojiGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:4px}
+#emojiGrid button {min-height:46px;font-size:26px;border-radius:12px;background:white;border:2px solid transparent;cursor:pointer}
+#emojiGrid button:disabled {opacity:.25;cursor:default}
+#emojiGrid button[aria-pressed=true] {border-color:var(--ink);background:var(--yellow)}
+.profileActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.profileActions .btn {padding:6px;min-height:46px;white-space:normal;font-size:.95rem}
 .play-pill--room {
+  cursor:pointer;background:transparent;
   color: var(--muted-dark);
 }
 
@@ -149,6 +160,23 @@ body.play-page::after {
 
 /* Shared player view bits ------------------------------------------------- */
 
+#leadPanel, #leadConfirm {
+  background:var(--cream); color:var(--ink); border:2px solid var(--ink);
+  padding:14px; border-radius:20px; min-width:0; line-height:1.35;
+}
+#leadPanel {width:100%;margin:0}
+#leadPanel legend {background:var(--yellow);border:2px solid var(--ink);border-radius:16px;padding:4px 12px;font-weight:850}
+#leadPanel label {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;font-weight:750;min-width:0}
+#leadPanel select {font-size:16px;min-width:0;max-width:57%;background:white;color:var(--ink);border:2px solid;border-radius:10px;height:44px;padding:0 6px}
+#leadPanel input {width:24px;height:24px;accent-color:var(--ink)}
+#leadPanel .leadPair {display:flex;gap:10px;margin-top:8px}
+#leadPanel .leadPair label {flex:1;align-items:stretch;flex-direction:column}
+#leadPanel .leadPair select {max-width:100%}
+#leadPanel small {display:block;font-size:.81rem}
+#leadStatus,#leadConfirm p {margin:10px 0}
+#leadPanel .btn,#leadConfirm .btn {width:100%;min-height:48px;margin-top:6px}
+#leadConfirm {width:min(92vw,380px);margin:auto;text-align:center;padding:20px}
+#leadConfirm::backdrop {background:#130e20bb}
 .play-main {
   display: flex;
   flex: 1;
@@ -1810,7 +1838,10 @@ body.play-page::after {
 @media (max-width: 699px) and (max-height: 805px) and (orientation: portrait) {
   .phone:has(.pview--draw) { padding-bottom: env(safe-area-inset-bottom); }
   .phone:has(.pview--draw) .play-head { position: absolute; top: env(safe-area-inset-top); right: 6px; margin: 0; padding: 0; background: none; }
-  .phone:has(.pview--draw) :is(.brand,.play-progress,.play-pill--room,.play-pill--score,.prompt-label) { display:none; }
+  .phone:has(.pview--draw) :is(.brand,.play-progress,.play-pill--score,.prompt-label) { display:none; }
+  .phone:has(.pview--draw) #roomPill {font-size:0;padding:0;width:30px;justify-content:center}
+  .phone:has(.pview--draw) #roomPill::after {content:'⋮';font-size:20px}
+  .phone:has(.pview--draw) .prompt-card {margin-right:88px}
   .phone:has(.pview--draw) .play-bar { min-height:44px; padding:0; }
   .play-main:has(.pview--draw) { padding-top:env(safe-area-inset-top); }
   .pview--draw { gap:2px; animation:none; }

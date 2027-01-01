@@ -11,3 +11,7 @@
 #audioMix output {font-size:.9rem;font-variant-numeric:tabular-nums;width:4ch;text-align:right}
 #audioPanel :disabled {opacity:.55;cursor:not-allowed}
 #audioPanel :focus-visible {outline:3px solid #2f6bff;outline-offset:3px}
+.castControls {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800}
+#narrator {font:inherit;font-size:.94rem;flex:1;min-width:145px;width:0;padding:7px;border:2px solid #231b33;border-radius:12px;background:white;color:#231b33;min-height:44px}
+#audioPanel header {position:sticky;top:0;background:#fff9e9;z-index:1}
+@media(min-width:650px){#audioPanel{width:min(92vw,540px);padding:16px 22px}#audioMix label{min-height:39px}#audioPanel p{margin:5px 0}}

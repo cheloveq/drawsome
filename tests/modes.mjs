@@ -33,7 +33,7 @@ try {
  }
  if(mode==='blind') {
    await h.waitForSelector('.artboard img');
-   assert.ok(await h.evaluate(async()=>{const img=document.querySelector('.artboard img');await img.decode();const c=document.createElement('canvas');c.width=900;c.height=1200;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(450,600,1,1).data[0]<180;}),'ink survives in submitted art');
+   assert.ok(await h.evaluate(async()=>{const img=document.querySelector('.artboard img');await img.decode();const c=document.createElement('canvas');c.width=900;c.height=1200;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return Math.min(...ctx.getImageData(450,600,1,1).data.slice(0,3))<140;}),'ink survives in submitted art');
  }
  console.log(mode,'passed');for(const page of [h,...phones])await page.close();
  }

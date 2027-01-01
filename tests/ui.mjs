@@ -291,7 +291,7 @@ try {
   await alice.page.click('#submitDrawingBtn');
   await waitPlayer(alice, '.pview--draw-done');
   ok((await alice.page.locator('.pview--draw-done h1').innerText()).includes('Masterpiece'), 'submitting shows the locked-in view');
-  ok((await alice.page.locator('.preview-frame img').count()) === 1, 'submitted drawing shows a preview thumbnail');
+  ok((await alice.page.locator('.preview-frame img,.prompt-text,#drawCanvas').count()) === 0, 'submitted drawing and prompt stay private');
   await shot(alice.page, 'player-03-draw-done');
 
   // Bob and Cara draw simple pictures and submit.
@@ -368,7 +368,7 @@ try {
 
     ok(await phone.evaluate(() => sessionStorage.getItem('drawsome.unsentTitle') === null), 'bluff draft cleared after submission');
     for (const [page, selector] of [[phone, '.vote-card p'], [host, '.answer-card p']]) {
-      ok(await page.locator(selector).evaluateAll(rows => rows.length === 3 && rows.every(row => getComputedStyle(row, '::first-letter').textTransform === 'uppercase')), 'consistent voting title case');
+      ok(await page.locator(selector).evaluateAll(rows => rows.length === 3 && rows.every(row => getComputedStyle(row, '::first-letter').textTransform === 'none' && !/^[A-Z]/.test(row.textContent))), 'lowercase voting entries');
     }
     if (drawingNo === 1 && !isLC) {
       for (const [width, height] of [[320,568],[390,844]]) {
@@ -394,7 +394,7 @@ try {
 
     const realText = prompts[artist];
     const plan = votePattern.map((entry) => {
-      const targetName = entry.real ? realText : lieTexts[entry.writer];
+      const targetName = entry.real ? realText : lieTexts[entry.writer].replace(/^./,c=>c.toLowerCase());
       return { ...entry, targetText: targetName };
     });
 
@@ -427,6 +427,7 @@ try {
       }
     }
     for (const p of active) {
+      await p.page.waitForSelector('.award-total',{state:'visible', timeout:9000});
       const shown = (await p.page.locator('.award-total').innerText()).trim();
       ok(shown === fmtPlus(roundDelta[p.name] || 0), `${p.name}'s revealed haul is ${fmtPlus(roundDelta[p.name] || 0)} (got ${shown})`);
     }

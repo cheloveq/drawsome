@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#f7efdf">
   <meta name="description" content="Drawsome is a party game of terrible drawings and very convincing lies. One screen hosts, everyone else plays on their phone.">
   <title>Drawsome — draw it wrong, lie about it, win big</title>
@@ -29,7 +29,7 @@
 
         <div class="hero__actions">
           <button class="btn btn--yellow btn--big" id="hostBtn" type="button">
-            <span class="btn-label">Host a game</span>
+            <span class="btn-label">Host a new game</span>
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
 
@@ -43,6 +43,7 @@
           </form>
         </div>
 
+        <a id="resumeHost" hidden href="/host?resume=1" style="display:block;width:fit-content;padding:12px 0;font-weight:800;text-decoration:underline;text-underline-offset:4px">Resume game</a>
         <p class="hero__hint">Host on a laptop or TV. Everyone plays on a phone, including the host. No account needed.</p>
       </div>
 
@@ -193,7 +194,7 @@
         <li><span class="pack__icon" aria-hidden="true">▯</span><span><strong>2–8 players</strong> Play as a pair or compete with three or more.</span></li>
         <li><span class="pack__icon" aria-hidden="true">⌁</span><span><strong>One phone each</strong> Scan the QR code or open an invite link.</span></li>
       </ul>
-      <button class="btn btn--ink btn--big" id="hostBtnBottom" type="button">Host a game <span aria-hidden="true">→</span></button>
+      <button class="btn btn--ink btn--big" id="hostBtnBottom" type="button">Host a new game <span aria-hidden="true">→</span></button>
     </section>
   </main>
 

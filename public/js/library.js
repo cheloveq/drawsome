@@ -69,6 +69,7 @@
     el('deckPlan').textContent = !s.collect ? 'Off · Built-in prompts only. You can still edit the list.' : `${s.wordCount} saved in room · ${Math.min(total,s.wordCount)} custom + ${Math.max(0,total-s.wordCount)} built-in drawings. Add ideas on phones now.`;
     const picker=el('moderator');
     picker.replaceChildren(new Option('Shared screen',''),...s.players.map(p=>new Option(p.name,p.id)));
+    if (s.moderator === 'unassigned') picker.add(new Option('Private · choose reviewer','unassigned'));
     picker.value=s.moderator;
     const stamp=JSON.stringify([key,s.wordRev,s.moderator]);
     if (last === stamp) return;

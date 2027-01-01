@@ -167,7 +167,7 @@
           </div>
         </div>
         ${settingsHtml(s)}
-        <p class="session-plan" role="status"><strong>${players.length >= 2 ? `${players.length * (s.settings.rounds + Number(s.settings.lastChance))} drawings` : '2–8 players'}</strong> · ${s.settings.pace === 'quick' ? '40s draw · 22s bluff · 16s vote' : '90s draw · 45s bluff · 30s vote'}</p>
+        <p class="session-plan" role="status"><strong>${players.length >= 2 ? `${players.length * (s.settings.rounds + Number(s.settings.lastChance))} drawings` : '2–8 players'}</strong> · ${s.timing.draw}s draw · ${s.timing.describe}s bluff · ${s.timing.choose}s vote</p>
       </div>
       <aside class="lobby-right">
         <div class="lobby-right__head">
@@ -381,7 +381,7 @@
       </div>
       <ol class="board ${s.leaderboard.length > 6 ? 'board--many' : ''}">${rows}</ol>
       <footer class="scene-foot">
-        <p class="foot-note hand-note">${esc(meta.foot)}</p>
+        <p class="foot-note hand-note">Auto-advance at zero · Pause for more time</p>
         <button class="btn btn--yellow btn--big" type="button" data-action="advance" data-expected="scores">${esc(meta.button)} <span aria-hidden="true">→</span></button>
       </footer>
     </section>`;
@@ -527,6 +527,17 @@
     if (!next) return;
     if(state?.code===next.code && state.version>next.version)return;
     const previous = state;
+    // Monotonic totals include the last submission even when it closes the phase.
+    if(previous?.code===next.code && !document.hidden && !next.pausedMs){
+      let delay=0;
+      for(const kind of ['ink','fake','vote']){
+        const n=Math.min(8,(next.receipts?.[kind]||0)-(previous.receipts?.[kind]||0));
+        for(let i=0;i<n;i++){
+          setTimeout(()=>{if(!document.hidden&&!state?.pausedMs&&state?.code===next.code)Sfx.play(kind);},delay);
+          delay+=115;
+        }
+      }
+    }
     clock.sync(next);
     state = next;
     updateChrome(next);
@@ -539,6 +550,7 @@
       } catch {}
     }
     window.updateLibrary(next, payload => post('library', payload));
+    window.pacing.timers(next,timers=>post('settings',{settings:{timers}}));
 
     const key = computeSceneKey(next);
     const entering = key !== sceneKey;
@@ -549,7 +561,7 @@
     else renderStage(next, entering);
     const plan=stage.querySelector('.session-plan');
     if(plan && mode.value!=='classic') {
-      if(mode.value==='speed') plan.textContent=plan.textContent.split('·')[0]+'· 25s draw · 15s bluff · 10s vote';
+      if(mode.value==='speed') plan.append(' · Speed Draw');
       else if(mode.value==='endless')plan.textContent='Endless · Finish at any standings screen';
       else if(mode.value==='telephone')plan.textContent=`Telephone · ${Math.max(2,next.settings.rounds)} passes · Draw and describe, no votes`;
       else if(mode.value==='coop')plan.append(` · Team goal: ${fmt(next.team.goal)}`);
@@ -557,17 +569,10 @@
     }
     window.bindGallery(next);
     window.DS.faces(next);
-    if(next.phase==='reveal' && entering) {
-      const instant=document.getElementById('instant');
-      const rows=[...stage.querySelectorAll('.answer-result')].sort((a,b)=>Number(a.classList.contains('is-real'))-Number(b.classList.contains('is-real')));
-      rows.push(stage.querySelector('.reveal-summary'));
-      instant.hidden=true;
-      if(entering && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        instant.hidden=false;
-        const animations=rows.map((row,i)=>row.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,delay:i*350,fill:'backwards'}));
-        instant.onclick=()=>{ animations.forEach(anim=>anim.finish());instant.hidden=true; };
-        animations.at(-1).onfinish=()=>instant.hidden=true;
-      }
+    window.pacing.reveal(next,clock,true);
+    if(next.phase==='reveal' && previous){
+      const seen=sameReveal?(previous.bursts?.at(-1)?.seq||0):0;
+      for(const burst of next.bursts||[])if(burst.seq>seen)window.pacing.fly(burst.emoji);
     }
     if(next.phase==='scores' && entering && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const order=next.players.map(p=>p.id);
@@ -666,7 +671,8 @@
       if (btn.dataset.toggle === 'true') value = !state.settings[name];
       else if (name === 'rounds') value = Number(btn.dataset.value);
       else value = btn.dataset.value;
-      const settings = { ...state.settings, [name]: value };
+      const settings = { [name]: value };
+      if(name==='pace')settings.timers=null;
       Sfx.play('click');
       btn.disabled = true;
       const result = await post('settings', { settings });
@@ -794,11 +800,21 @@
     const params = new URLSearchParams(location.search);
     const qCode = (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '');
     const qKey = params.get('key') || '';
-    const stored = window.DS.store.get('drawsome.host', null);
+    const stored = params.get('new') === '1' ? null : window.DS.store.get('drawsome.host', null);
 
     let candidate = null;
     if (qCode && qKey) candidate = { code: qCode, key: qKey };
     else if (stored && stored.code && stored.key && (!qCode || stored.code === qCode)) candidate = stored;
+
+    // Only refreshes of this room or an explicit Resume should reconnect silently.
+    if (candidate && !qCode && params.get('resume') !== '1' && history.state?.hostRoom !== candidate.code) {
+      const savedGame = document.getElementById('savedGame');
+      document.getElementById('returnToRoom').textContent = `Resume room ${candidate.code}`;
+      savedGame.showModal();
+      await new Promise(resolve => savedGame.addEventListener('close', resolve, {once:true}));
+      if (savedGame.returnValue === 'new') candidate = null;
+      else if (savedGame.returnValue !== 'resume') { location.replace('/'); return; }
+    }
 
     let initial = null;
     if (candidate) {
@@ -828,13 +844,59 @@
     }
 
     window.DS.store.set('drawsome.host', creds);
-    history.replaceState(null, '', '/host');
+    history.replaceState({hostRoom:creds.code}, '', '/host');
     roomChip.hidden = false;
     roomChip.textContent = `Room ${creds.code}`;
     applyState(initial);
     connect(creds);
   }
 
+  const menu = document.getElementById('gameControls');
+  const options = document.getElementById('gameOptions');
+  const confirmGame = document.getElementById('confirmGameAction');
+  const heading = document.getElementById('gameHeading');
+  const help = document.getElementById('gameHelp');
+  let menuVersion, operation;
+  const choices = {
+    restartGame: ['restart', 'Return everyone to the lobby with this code, players, settings and word library. Scores, hearts and the gallery will reset.'],
+    nextRound: ['next', 'Keep earned points and revealed drawings. Unfinished turns will be skipped and the next drawing timer will start.'],
+    endGame: ['finish', 'Go straight to the results. Only completed reveals and earned points count. You can play again with this group.'],
+    freshRoom: ['fresh', 'Create an empty lobby with a new code. Everyone must join again. This replaces the saved room on this browser.']
+  };
+  roomChip.onclick = () => {
+    if (!state || busy) return;
+    menuVersion = state.version;
+    heading.textContent = `Room ${state.code}`;
+    help.textContent = state.phase === 'lobby' ? 'Share this code to keep this group, or start with an empty room.' : 'Keep your group or start fresh. Opening this menu does not pause the game.';
+    const next = document.getElementById('nextRound');
+    next.hidden = !state.skipTarget;
+    next.textContent = state.skipTarget === 'last-chance' ? 'Start Last Chance' : 'Start next round';
+    document.getElementById('endGame').hidden = ['lobby','final'].includes(state.phase);
+    document.getElementById('restartGame').hidden = state.phase === 'lobby';
+    options.hidden = false;
+    confirmGame.hidden = true;
+    menu.showModal();
+  };
+  options.onclick = event => {
+    const btn = event.target.closest('button');
+    if (!btn) return;
+    const [action, detail] = choices[btn.id];
+    operation = action;
+    heading.textContent = btn.textContent + '?';
+    help.textContent = detail;
+    options.hidden = true;
+    confirmGame.textContent = btn.textContent;
+    confirmGame.hidden = false;
+    document.getElementById('cancelGameAction').focus();
+  };
+  confirmGame.onclick = async () => {
+    if (busy || !menu.open) return;
+    menu.close();
+    if (operation === 'fresh') { location.assign('/host?new=1'); return; }
+    busy = true;
+    try { await post('control', {operation, expectedVersion:menuVersion}); }
+    finally { busy = false; }
+  };
   const pauseBtn = document.getElementById('pauseBtn');
   pauseBtn.addEventListener('click', async () => {
     if (busy || !state?.deadline) return;

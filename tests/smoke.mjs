@@ -432,7 +432,7 @@ try {
   await ctx2.hostPost('library',{enabled:true});
   await ctx2.hostPost('library',{replace:['Old memory','Secret peach','Pink cloud'],revision:0});
   await ctx2.hostPost('start',{recent:['Old memory']});
-  assert.deepEqual((await Promise.all(two.map(async p=>(await ctx2.player(p)).you.prompt))).sort(),['Pink cloud','Secret peach']);
+  assert.deepEqual((await Promise.all(two.map(async p=>(await ctx2.player(p)).you.prompt))).sort(),['pink cloud','secret peach']);
 
   // Misc HTTP checks.
   await expectStatus(() => http(`/api/rooms/ZZZZ/state?hostKey=nope`), 404, 'unknown room returns 404');

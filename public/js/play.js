@@ -42,11 +42,18 @@
   let identity = null;
   let es = null;
   let currentKey = '';
+  let editing='';
+  function closeEdit(key){
+    if(editing && key===currentKey){editing='';renderView(state);window.DS.faces(state);}
+  }
   let editor = null;
   let joining = false;
 
   window.DS.unlockAudioOnFirstGesture();
-  setInterval(tick, 200);
+  setInterval(()=>{
+    tick();
+    if(state?.phase==='draw'||state?.phase==='describe')saveTimedDraft(clock.remainingMs(state));
+  },200);
 
   // -------------------------------------------------------------------------
   // Basics
@@ -110,6 +117,23 @@
     tick();
   }
 
+  let draftSent='',draftBusy=false,draftTime=0;
+  async function saveTimedDraft(rem){
+    if(!identity || draftBusy || state.pausedMs || rem<=0 || state.you.spectator)return;
+    const ed=state.phase==='draw' && !state.you.hasSubmitted && editor?.canvas.isConnected && editor;
+    const field=state.phase==='describe' && document.getElementById('lieInput');
+    if((!ed && !field) || (field && field.readOnly))return;
+    if(state.you.hasLied)return;
+    const mark=JSON.stringify([state.deadline,state.you.prompt,ed?ed.revision:field.value]);
+    if(mark===draftSent || Date.now()-draftTime<(rem<3000?160:rem<8000?600:2400))return;
+    draftBusy=true;draftTime=Date.now();
+    try {
+      const payload=ed?{prompt:state.you.prompt,image:ed.strokes.length?ed.exportImage():null}:{text:field.value,drawingId:state.drawing.id};
+      await api(`/api/rooms/${identity.room}/draft`,{playerId:identity.playerId,token:identity.token,phase:state.phase,deadline:state.deadline,...payload});
+      draftSent=mark;
+    }catch{ /* A new phase rejects late snapshots. Retry on the next active tick. */ }
+    finally{draftBusy=false;}
+  }
   function tick() {
     if (!state) return;
     const timed = !!(state.deadline && state.duration);
@@ -158,6 +182,11 @@
     // A GET begun before a live event can finish after the next turn starts.
     if (state?.code === next.code && state.you.id === next.you.id && next.version < state.version) return;
     const previous = state;
+    if (previous?.phase !== next.phase) document.querySelectorAll('.profileBox[open]').forEach(box=>box.close());
+    if (identity && identity.name !== next.you.name) {
+      identity.name = next.you.name;
+      if (window.DS.store.get('drawsome.player', null)?.playerId === identity.playerId) window.DS.store.set('drawsome.player',identity);
+    }
     clock.sync(next);
     state = next;
     updateHeader(next);
@@ -172,6 +201,7 @@
     const key = viewKey(next);
     if (key !== currentKey || next.pausedMs) window.DS.closeArt();
     if (key !== currentKey) {
+      editing='';
       currentKey = key;
       renderView(next);
     } else {
@@ -179,6 +209,9 @@
     }
     window.bindGallery(next);
     window.DS.faces(next);
+    updateLead(next);
+    window.pacing.timers(next,timers=>sendLead('settings',{settings:{timers}}));
+    window.pacing.reveal(next,clock,false);
     if(next.phase==='lobby') moderate(next);
     if(next.phase!=='lobby') document.getElementById('faceDialog')?.close();
     const reactions=document.getElementById('reactionCount');
@@ -290,7 +323,7 @@
           <p class="form-error join-error" id="joinError" role="alert" ${message ? '' : 'hidden'}>${message ? esc(message) : ''}</p>
           <button class="btn btn--yellow btn--big join-submit" id="joinSubmit" type="submit">Let me in <span aria-hidden="true">→</span></button>
         </form>
-        <p class="join-foot">avatars are assigned. dignity is not.</p>
+        <p class="join-foot">Choose an emoji or draw your avatar in the lobby.</p>
       </div>
       <p class="join-help">The room code is on the host’s big screen, right next to the QR square.</p>
     </section>`;
@@ -435,6 +468,16 @@
     const preset = (params.get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     const saved = window.DS.store.get('drawsome.player', null);
 
+    if (saved?.disconnected && (!preset || preset === saved.room)) {
+      showJoin('');
+      const resume = document.createElement('button');
+      resume.id='rejoinSeat'; resume.className='btn btn--yellow';
+      resume.textContent=`Reconnect as ${saved.name} · ${saved.room}`;
+      resume.onclick=()=>{delete saved.disconnected;window.DS.store.set('drawsome.player',saved);boot();};
+      document.getElementById('joinForm').before(resume);
+      document.querySelector('.join-sub').textContent='You’re disconnected. Reconnect or join another room.';
+      return;
+    }
     if (saved && saved.room && saved.playerId && saved.token && (!preset || preset === saved.room)) {
       identity = { ...saved };
       phoneApp.dataset.view = 'loading';
@@ -477,7 +520,7 @@
     const box=document.createElement('ol');box.id='privateWords';box.className='suggest-box';box.dataset.rev=s.wordRev;
     box.textContent=`Private review · ${s.wordCount} prompts`;
     s.words.forEach((original,index)=>{
-      const row=document.createElement('li'),input=document.createElement('input');row.className='word-line';input.defaultValue=original;input.maxLength=48;input.setAttribute('aria-label',`Prompt ${index+1}`);row.append(input);
+      const row=document.createElement('li'),input=document.createElement('input');row.className='word-line';input.defaultValue=original;input.maxLength=48;input.autocapitalize='off';input.setAttribute('aria-label',`Prompt ${index+1}`);row.append(input);
       for(const remove of [false,true]) {
         const button=document.createElement('button');button.textContent=remove?'Remove':'Save';
         button.onclick=()=>{if(!remove||confirm('Remove this prompt?'))partyPost('suggest',{index,original,text:input.value,remove}).catch(e=>toast(e.message));};row.append(button);
@@ -486,15 +529,77 @@
     });
     if(old)old.replaceWith(box);else document.getElementById('suggestForm')?.after(box);
   }
+  const leadDialog = document.getElementById('leadConfirm');
+  let leadBusy = false, confirmingVersion;
+  async function sendLead(action, payload) {
+    if (leadBusy || !state.you.lobbyLead) return;
+    leadBusy = true;
+    document.getElementById('leadPanel').disabled = true;
+    try { await partyPost(action, payload); }
+    catch (error) { toast(error.message); await syncState(); }
+    finally { leadBusy = false; if (state) updateLead(state); }
+  }
+  document.getElementById('leadCancel').onclick = () => leadDialog.close();
+  document.getElementById('leadGo').onclick = () => {
+    if (!leadDialog.open) return;
+    leadDialog.close();
+    sendLead('start', {confirmed:true, expectedVersion:confirmingVersion});
+  };
+  function updateLead(s) {
+    if (leadDialog.open && (!s.you.lobbyLead || s.version !== confirmingVersion)) {
+      leadDialog.close();
+      if (s.you.lobbyLead) toast('Lobby changed. Check the settings and start again.');
+    }
+    let panel = document.getElementById('leadPanel');
+    if (!s.you.lobbyLead) { panel?.remove(); return; }
+    if (!panel) {
+      panel = document.getElementById('leadTemplate').content.firstElementChild.cloneNode(true);
+      document.querySelector('.profileActions').after(panel);
+      panel.onchange = ({target}) => {
+        const key = target.name;
+        const value = target.type === 'checkbox' ? target.checked : key === 'rounds' ? Number(target.value) : target.value;
+        if (key === 'moderator' && !value && state.wordCount && !confirm('Reveal the list on the shared screen?')) {
+          target.value = state.moderator; return;
+        }
+        if (key === 'enabled' || key === 'moderator') sendLead('library', {[key]:value});
+        else sendLead('settings', {settings:{[key]:value,...(key==='pace'?{timers:null}:{})}});
+      };
+    }
+    panel.disabled = leadBusy;
+    const fields = panel.elements, settings = s.settings;
+    for (const key of ['mode','rounds','pace']) fields.namedItem(key).value = settings[key];
+    for (const key of ['clean','lastChance']) fields.namedItem(key).checked = settings[key];
+    fields.namedItem('enabled').checked = s.collect;
+    const picker = fields.namedItem('moderator');
+    picker.replaceChildren(new Option('Shared screen',''), ...s.players.map(p => new Option(p.name,p.id)));
+    if (s.moderator === 'unassigned') picker.add(new Option('Private · choose reviewer','unassigned'));
+    picker.value = s.moderator;
+    const count = s.players.length, start = document.getElementById('leadStart');
+    const needed = count * (settings.rounds + Number(settings.lastChance));
+    const missing = settings.mode === 'inside' && (!s.collect || s.wordCount < needed);
+    start.disabled = count < 2 || missing;
+    document.getElementById('leadStatus').textContent = count < 2 ? 'Waiting for one more player.' : missing ? `Inside Jokes needs collection on and ${needed} prompts (${s.wordCount} added).` : `${count} players · ${s.collect ? s.wordCount + ' custom prompts' : 'Built-in prompts'}`;
+    start.onclick = () => {
+      confirmingVersion = s.version;
+      const mode = fields.namedItem('mode').selectedOptions[0].text;
+      const rounds = settings.mode === 'telephone' ? Math.max(2,settings.rounds) : settings.rounds;
+      const plan = settings.mode === 'endless' ? 'Endless rounds' : `${rounds} round${rounds===1?'':'s'}${settings.lastChance && settings.mode !== 'telephone' ? ' + Last Chance' : ''}`;
+      document.getElementById('leadSummary').textContent = `${mode} · ${count} players · ${plan}`;
+      leadDialog.showModal();
+    };
+  }
   function renderLobby(s) {
     const me = s.you;
     return `<section class="pview pview--lobby">
       <p class="p-kicker">You’re in · room ${esc(s.code)}</p>
       <h1>You’re <span class="mark">ready.</span></h1>
-      ${me.spectator?'':'<button class="btn btn--yellow" id="makeAvatar">Draw your avatar</button>'}
+      <div class="profileActions">
+        ${me.spectator?'':'<button class="btn btn--yellow" id="chooseEmoji">Choose emoji</button><button class="btn btn--yellow" id="makeAvatar">Draw your avatar</button>'}
+        <button class="btn" id="changeName">Change name</button><button class="btn" id="leaveRoom">Disconnect</button>
+      </div>
       ${s.collect && !me.spectator ? `<form id="suggestForm" class="suggest-box">
         <label for="suggestWord">Add a secret prompt · <span data-bind="wordCount">${s.wordCount}</span> in the mix</label>
-        <div class="word-line"><input id="suggestWord" maxlength="48" placeholder="A moonwalking snail" required><button>Add</button></div>
+        <div class="word-line"><input id="suggestWord" autocapitalize="off" maxlength="48" placeholder="a moonwalking snail" required><button>Add</button></div>
         <small role="status">The host can edit and save your ideas for future games.</small>
       </form>` : ''}
       <div class="me-card">
@@ -505,7 +610,7 @@
           <small>${me.spectator ? 'Watching this one' : 'Ready to draw'}</small>
         </div>
       </div>
-      <p class="p-lede">Keep this tab open. Your secret prompt appears here when the host starts.</p>
+      <p class="p-lede">Keep this tab open. Your secret prompt appears here when the game starts.</p>
       <div class="lobby-roster-mini">
         <span class="p-kicker">At the table</span>
         <div class="roster-chips" id="lobbyChips">${rosterChipsHtml(s)}</div>
@@ -528,7 +633,7 @@
   }
 
   function draftKeyFor(s, prompt) {
-    return `${s.roundOrdinal}:${s.isLastChance ? 1 : 0}:${prompt || ''}`;
+    return `${s.gameEpoch ? s.gameEpoch + '/' : ''}${s.roundOrdinal}:${s.isLastChance ? 1 : 0}:${prompt || ''}`;
   }
 
   function savedDraftFor(s, prompt) {
@@ -538,10 +643,6 @@
     return d;
   }
 
-  function draftPreview(s) {
-    const d = savedDraftFor(s, s.you.prompt);
-    return d && typeof d.preview === 'string' && d.preview.startsWith('data:image/jpeg;base64,') ? d.preview : null;
-  }
 
   function sanitizeStrokes(raw) {
     if (!Array.isArray(raw)) return [];
@@ -713,6 +814,7 @@
     }
 
     ed.persist = function persist() {
+      ed.revision++;
       window.DS.store.set(draftStorageKey(), {
         key: ed.key,
         prompt: ed.prompt,
@@ -739,6 +841,8 @@
     };
 
     const c = canvas;
+    ed.revision=0;ed.refresh=()=>refreshTools(ed);
+    window.installZoom(ed);
     ed.blind=state.settings.mode==='blind';
     c.addEventListener('pointerdown', (event) => {
       if(state.settings.mode==='line' && ed.strokes.length) { toast('One stroke only. Undo to try again.'); return; }
@@ -759,6 +863,7 @@
         points: [p],
       };
       ed.strokes.push(stroke);
+      ed.revision++;
       try {
         c.setPointerCapture(event.pointerId);
       } catch (_) {
@@ -782,6 +887,7 @@
         const dy = p.y - last.y;
         if (dx * dx + dy * dy < 1.6) continue;
         stroke.points.push(p);
+        ed.revision++;
         drawSegment(ed, stroke, last, p);
         ed.lastPoint = p;
       }
@@ -848,17 +954,19 @@
     }
 
     if (you.hasSubmitted) {
-      const preview = draftPreview(s);
       return `<section class="pview pview--draw-done">
         <p class="p-kicker">${esc(s.roundLabel)} · ${s.submittedCount || 0} of ${s.total || 0} in</p>
-        <h1>Masterpiece <span class="mark">locked in.</span></h1>
-        ${preview ? `<div class="preview-frame"><img src="${esc(preview)}" alt="Your submitted drawing"></div>` : ''}
+        <h1>Masterpiece <span class="mark">sent.</span></h1>
+        <button class="btn" id="editEntry">Edit drawing or prompt</button>
         ${waitingCardHtml(s)}
         <p class="p-hand">eyes on the big screen ↑</p>
       </section>`;
     }
 
     const prompt = you.prompt || '';
+    const ink=you.color||PEN_COLOR;
+    COLORS[0].value=mixHex(ink,'#ffffff',.58);COLORS[1].value=ink;COLORS[2].value=mixHex(ink,'#000000',.42);
+    ALLOWED_COLORS.clear();ALLOWED_COLORS.add(PAPER);COLORS.forEach(c=>ALLOWED_COLORS.add(c.value));
     return `<section class="pview pview--draw">
       <div class="prompt-card">
         <span class="prompt-label">${({line:'One stroke',blind:'Fading ink',double:'Combine',speed:'Speed draw'})[s.settings.mode] || 'Draw this'}</span>
@@ -866,7 +974,10 @@
       </div>
       <div class="canvas-frame">
         <canvas id="drawCanvas" width="${CANVAS_W}" height="${CANVAS_H}" aria-label="Drawing canvas for ${esc(prompt)}"></canvas>
-        <div class="canvas-hint" id="canvasHint">Draw with a finger or mouse</div>
+        <div class="canvas-hint" id="canvasHint">Draw or pinch to zoom · auto-saves</div>
+        <button type="button" id="zoomToggle" aria-label="Cycle canvas zoom: 1×, 2×, 4×">1×</button>
+        <button type="button" id="panToggle" hidden>Pan</button>
+        ${you.canSwap?'<button type="button" id="swapPrompt">New prompt</button>':''}
       </div>
       <div class="toolbar">
         <div class="swatches" role="group" aria-label="Ink shade">${swatchesHtml()}</div>
@@ -880,7 +991,7 @@
       </div>
       <p class="form-error" id="drawError" role="alert" hidden></p>
       <button class="btn btn--yellow btn--big draw-submit" id="submitDrawingBtn" type="button" disabled>Lock it in <span aria-hidden="true">→</span></button>
-      <p class="p-help">No pressure. Everyone else is also about to draw a stick figure.</p>
+      <p class="p-help">Pinch or tap the zoom level. At zero, your last saved drawing goes in.</p>
     </section>`;
   }
 
@@ -898,6 +1009,7 @@
   }
 
   async function submitDrawing(ed) {
+    const key=currentKey;
     if (!ed || editor !== ed || ed.submitting || !identity) return;
     if (!ed.strokes.length) {
       toast('Draw something first. Even a squiggle counts.');
@@ -921,8 +1033,9 @@
       await api(`/api/rooms/${encodeURIComponent(identity.room)}/draw`, {
         playerId: identity.playerId,
         token: identity.token,
-        image,
+        image,deadline:state.deadline,prompt:state.you.prompt,
       });
+      closeEdit(key);
       ed.submitting = false;
       await syncState();
     } catch (err) {
@@ -972,6 +1085,7 @@
   }
   function mountBluff(s) {
     const field = document.getElementById('lieInput');
+    if(field && editing){field.value=s.you.myLie||'';field.dispatchEvent(new Event('input',{bubbles:true}));return;}
     try {
       const saved = JSON.parse(sessionStorage.getItem(bluffSlot));
       if (field && saved?.key === bluffKey(s) && typeof saved.text === 'string') {
@@ -992,11 +1106,11 @@
         ${kick}
         <div class="turn-title">
           <h1><label for="lieInput">Write a <span class="mark">bluff.</span></label></h1>
-          <p id="bluffHelp">Make up a title your friends might believe.</p>
+          <p id="bluffHelp">Write a believable title. At zero, your last saved entry goes in.</p>
         </div>
         ${art}
         <form id="lieForm" class="lie-form" novalidate>
-          <input class="text-input lie-input" id="lieInput" name="lie" type="text" maxlength="64" placeholder="Your fake title" aria-describedby="bluffHelp lieCount lieError" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+          <input class="text-input lie-input" id="lieInput" name="lie" type="text" maxlength="64" placeholder="your fake title" aria-describedby="bluffHelp lieCount lieError" autocomplete="off" autocapitalize="off" enterkeyhint="done">
           <div class="lie-row">
             <span class="char-count" id="lieCount">0 / 64</span>
             <button class="btn btn--yellow btn--big lie-submit" id="lieSubmit" type="submit" disabled>Send bluff <span aria-hidden="true">→</span></button>
@@ -1013,7 +1127,7 @@
         ${art}
         <div class="submitted-note">
           <span class="submitted-note__stamp">${s.settings.mode==='telephone'?'Caption sent':'Bluff sent'}</span>
-          <p class="my-lie">“${esc(you.myLie || '')}”</p>
+          <button class="btn" id="editEntry">Edit ${s.settings.mode==='telephone'?'caption':'bluff'}</button>
           <p>The turn ends when everyone’s in or time runs out.</p>
           ${progressBlock('lie', s.lieCount, s.lieTotal, 'lies in')}
         </div>
@@ -1056,6 +1170,7 @@
   }
 
   async function submitLie() {
+    const key=currentKey;
     if (!identity) return;
     const input = document.getElementById('lieInput');
     const errEl = document.getElementById('lieError');
@@ -1084,8 +1199,9 @@
       await api(`/api/rooms/${encodeURIComponent(identity.room)}/lie`, {
         playerId: identity.playerId,
         token: identity.token,
-        text,
+        text,deadline:state.deadline,drawingId:state.drawing.id,
       });
+      closeEdit(key);
       await syncState();
     } catch (err) {
       btn.disabled = false;
@@ -1102,23 +1218,23 @@
   // Choose (vote for the truth)
   // -------------------------------------------------------------------------
 
+  function fanBar(s){
+    if(!s.fanChoices)return '';
+    return `<div class="earlyFan"><strong>♥ Fan Favorite</strong><p>Pick the art or a letter from the TV. House decoys can’t earn hearts.</p>
+      ${s.drawing.imageUrl?'<button class="btn" data-heart="drawing" data-label="Drawing">Drawing</button>':''}
+      ${s.fanChoices.map((id,i)=>id?`<button class="btn" data-heart="${esc(id)}" data-label="${LETTERS[i]}" aria-label="Fan Favorite ${LETTERS[i]}">${LETTERS[i]}</button>`:'').join('')}</div>`;
+  }
   function renderChoose(s) {
     const you = s.you;
+    if(you.hasVoted)return `<section class="pview pview--choose"><h1>Vote sent.</h1><button class="btn" id="editEntry">Change vote</button>${fanBar(s)}${progressBlock('vote',s.voteCount,s.voteTotal,'votes in')}</section>`;
     const a = s.drawing.artist;
     const interactive = !!(you.canVote && !you.hasVoted);
     const cards = s.answers.map((ans, i) => {
-      const picked = !!(you.hasVoted && you.myVoteId === ans.id);
-      const dim = !!(you.hasVoted && !picked);
-      const classes = ['vote-card', ans.isOwn ? 'is-own' : '', picked ? 'is-picked' : '', dim ? 'is-dim' : ''].filter(Boolean).join(' ');
-      const tag = ans.isOwn
-        ? '<span class="vote-card__tag">Your bluff</span>'
-        : picked
-          ? '<span class="vote-card__tag">locked in</span>'
-          : '';
-      const inner = `<span class="vote-card__key">${LETTERS[i]}</span><p>${esc(ans.text)}</p>${tag}`;
+      const classes = 'vote-card';
+      const inner = `<span class="vote-card__key">${LETTERS[i]}</span><p>${esc(ans.isOwn?'private entry':ans.text)}</p>`;
       if (you.canVote) {
         const disabled = !interactive || ans.isOwn;
-        return `<button type="button" class="${classes}" data-vote="${esc(ans.id)}" ${disabled ? 'disabled' : ''} aria-pressed="${picked}">${inner}</button>`;
+        return `<button type="button" class="${classes}" data-vote="${esc(ans.id)}" ${disabled ? 'disabled' : ''}>${inner}</button>`;
       }
       return `<div class="${classes}">${inner}</div>`;
     }).join('');
@@ -1127,10 +1243,10 @@
     if (you.hasVoted) note = 'Waiting for the other votes.';
     else if (you.isArtist) note = 'Your drawing. You don’t get a vote on this one.';
     else if (you.spectator) note = 'Audience members watch this round.';
-    else note = 'Tap the answer you think is real. No changing your mind.';
+    else note = 'Tap the answer you think is real.';
 
     const lockHint = interactive
-      ? '<p class="vote-hint">Tap the real title. Your vote is final.</p>'
+      ? '<p class="vote-hint">Pick the real title. You can change it until voting closes.</p>'
       : '';
     const noteHtml = interactive ? '' : `<p class="vote-note">${esc(note)}</p>`;
 
@@ -1149,30 +1265,30 @@
   }
 
   async function submitVote(answerId, btn) {
-    if (!identity || !state || state.phase !== 'choose' || !state.you.canVote || state.you.hasVoted) return;
+    if (!identity || !state || state.phase !== 'choose' || !state.you.canVote || (state.you.hasVoted&&!editing)) return;
+    const key=currentKey;
     const answer = (state.answers || []).find((a) => a.id === answerId);
     if (!answer || answer.isOwn) return;
 
     const cards = [...playMain.querySelectorAll('.vote-card[data-vote]')];
     cards.forEach((card) => {
       card.disabled = true;
-      if (card !== btn) card.classList.add('is-dim');
     });
-    btn.classList.add('is-picked');
     Sfx.play('click');
 
     try {
       await api(`/api/rooms/${encodeURIComponent(identity.room)}/vote`, {
         playerId: identity.playerId,
         token: identity.token,
-        answerId,
+        answerId,deadline:state.deadline,drawingId:state.drawing.id,
       });
+      closeEdit(key);
       await syncState();
     } catch (err) {
       toast(err.message, 'bad', 3600);
       Sfx.play('error');
       await syncState();
-      if (state && state.phase === 'choose' && !state.you.hasVoted) {
+      if (state && state.phase === 'choose' && currentKey===key) {
         currentKey = viewKey(state);
         renderView(state);
       }
@@ -1244,10 +1360,11 @@
       <p class="p-kicker">Drawing ${d.number} of ${d.total} · ${s.isLastDrawing ? 'Standings at zero' : s.deadline ? 'Next drawing at zero' : 'Host advances next'}</p>
       <div class="reveal-lead">
         ${drawingMarkup(s, `Drawing by ${a.name}`)}
-        <div><p class="p-kicker">The real title</p><h1>${esc(truth.text)}</h1><p>${esc(result)}</p></div>
+        <div class="truth-copy"><p class="p-kicker">The real title</p><h1>${esc(truth.text)}</h1><p>${esc(result)}</p></div>
       </div>
       ${s.answers.some(ans => eligibleHeart(s, ans)) ? '<p class="fan-tip">♥ Fan Favorite · Pick one funny or clever entry below. Hearts don’t change scores.</p>' : ''}
       <div class="reaction-bar">${['😂','🤯','👏','❤️'].map(x=>`<button data-react="${x}">${x}</button>`).join('')}<span id="reactionCount"></span></div>
+      ${fanBar(s)}
       ${s.team ? `<p>Team progress: ${fmt(s.team.points)} / ${fmt(s.team.goal)}</p>` : awardBlock}
       <div class="reveal-answers">${rows}</div>
     </section>`;
@@ -1301,7 +1418,7 @@
       <p class="p-lede">${you.spectator ? 'The players are getting their affairs in order.' : 'Here’s where everyone stands before the next round of nonsense.'}</p>
       <ol class="p-board">${boardRowsHtml(s, true)}</ol>
       <div class="next-up">
-        <span class="p-kicker">Up next</span>
+        <span class="p-kicker">Up next at zero</span>
         <strong>${esc(meta.title)}</strong>
         <p>${esc(meta.copy)}</p>
       </div>
@@ -1355,6 +1472,7 @@
   // -------------------------------------------------------------------------
 
   function renderView(s) {
+    if(editing===currentKey && editing)s={...s,you:{...s.you,hasLied:false,hasSubmitted:false,hasVoted:false}};
     editor = null;
     playMain.setAttribute('aria-busy', 'false');
     phoneApp.dataset.view = s.phase;
@@ -1374,10 +1492,11 @@
     // All room, player and prompt text in these templates passes through esc() first.
     if((s.team || s.settings.mode==='telephone') && ['scores','final'].includes(s.phase)) html=window.teamScene(s,false);
     playMain.innerHTML = html;
+    if(editing){const hide=document.createElement('button');hide.className='btn';hide.id='hideEntry';hide.textContent='Hide · keep previous submission';playMain.append(hide);}
     window.scrollTo(0, 0);
 
     mountBluff(s);
-    if (s.phase === 'reveal') updateHearts(s);
+    if (s.phase === 'reveal'||s.phase==='choose') updateHearts(s);
     if (s.phase === 'draw') mountDraw(s);
 
     if (s.phase === 'final' && !s.you.spectator && (s.winners || []).includes(s.you.id)) {
@@ -1386,9 +1505,12 @@
   }
 
   function patchView(s) {
-    if (s.phase === 'reveal') updateHearts(s);
+    if (s.phase === 'reveal'||s.phase==='choose') updateHearts(s);
     if (s.phase === 'lobby') {
       setText('wordCount', s.wordCount);
+      document.querySelector('.me-text strong').textContent = s.you.name;
+      document.querySelector('.me-avatar').textContent = s.you.avatar;
+      for (const button of document.querySelectorAll('[data-emoji]')) button.disabled = s.takenEmoji?.includes(button.dataset.emoji);
       const chips = document.getElementById('lobbyChips');
       if (chips) {
         // rosterChipsHtml escapes every player field.
@@ -1450,18 +1572,78 @@
   }
   function updateHearts(s) {
     for (const btn of playMain.querySelectorAll('[data-heart]')) {
-      const selected = btn.dataset.author === s.heart;
+      const selected = btn.dataset.author?btn.dataset.author === s.heart:btn.dataset.heart===s.fanPick;
       btn.setAttribute('aria-pressed', String(selected));
-      btn.textContent = selected ? '♥ Your pick' : btn.dataset.label;
+      btn.textContent = selected ? (btn.dataset.author?'♥ Your pick':'♥ '+btn.dataset.label) : btn.dataset.label;
     }
   }
   async function partyPost(action, payload) {
     await api(`/api/rooms/${encodeURIComponent(identity.room)}/${action}`, {
       playerId:identity.playerId, token:identity.token, ...payload
     });
-    await syncState();
+    if(action!=='react')await syncState();
   }
+  const profileEl = id => document.getElementById(id);
+  for (const btn of document.querySelectorAll('.profileBox [data-dismiss]')) btn.onclick=()=>btn.closest('dialog').close();
+  profileEl('renameForm').onsubmit = async event => {
+    event.preventDefault();
+    const save = profileEl('saveName'); save.disabled=true;
+    try { await partyPost('profile',{name:profileEl('newName').value}); profileEl('renameBox').close(); }
+    catch (err) {profileEl('nameError').textContent=err.message;}
+    finally {save.disabled=false;}
+  };
+  function chooseEmoji() {
+    profileEl('emojiError').textContent='';
+    const grid=profileEl('emojiGrid');grid.replaceChildren();
+    for (const emoji of state.emojiOptions) {
+      const button=document.createElement('button');button.textContent=button.dataset.emoji=emoji;
+      button.disabled=state.takenEmoji.includes(emoji);
+      button.setAttribute('aria-pressed',String(state.you.avatar===emoji && !document.querySelector('.me-avatar img')));
+      button.onclick=async()=>{
+        if (grid.inert) return;
+        grid.inert=true;
+        try {await partyPost('profile',{emoji});profileEl('emojiBox').close();}
+        catch(err) {profileEl('emojiError').textContent=err.message;}
+        finally {grid.inert=false;}
+      };
+      grid.append(button);
+    }
+    profileEl('emojiBox').showModal();
+  }
+  roomPill.onclick = () => {
+    if (!state) return;
+    const lobby=state.phase==='lobby';
+    profileEl('leaveTitle').textContent=lobby?'Leave the lobby?':'Disconnect from the game?';
+    profileEl('leaveInfo').textContent=lobby?'Your seat will be freed. You can join again.'+(state.you.lobbyLead?' Lobby controls will pass to the next player.':''):'The game continues. Reconnect on this device to return to your seat and score.';
+    profileEl('leaveBox').showModal();
+  };
+  profileEl('disconnectNow').onclick=async event=>{
+    const button=event.currentTarget, seat=identity, lobby=state.phase==='lobby';
+    button.disabled=true;
+    try {
+      if (lobby) await api(`/api/rooms/${seat.room}/profile`,{playerId:seat.playerId,token:seat.token,leave:true});
+      if (window.DS.store.get('drawsome.player',null)?.playerId===seat.playerId) {
+        if (lobby) window.DS.store.remove('drawsome.player');
+        else window.DS.store.set('drawsome.player',{...seat,disconnected:true});
+      }
+      editor?.persist(); es?.close();
+      location.replace('/play');
+    } catch (err) {profileEl('leaveInfo').textContent=err.message;button.disabled=false;}
+  };
   playMain.addEventListener('click', async event => {
+    if(event.target.id==='leaveRoom') return roomPill.click();
+    if(event.target.id==='chooseEmoji') return chooseEmoji();
+    if(event.target.id==='changeName') {
+      profileEl('newName').value=state.you.name;profileEl('nameError').textContent='';
+      profileEl('renameBox').showModal();profileEl('newName').select();return;
+    }
+    if(event.target.id==='editEntry'){editing=currentKey;renderView(state);window.DS.faces(state);return;}
+    if(event.target.id==='hideEntry'){closeEdit(currentKey);return;}
+    if(event.target.id==='swapPrompt'){
+      const payload={deadline:state.deadline,prompt:state.you.prompt};
+      if((state.you.hasSubmitted||editor?.strokes.length)&&!confirm('Replace the prompt and discard this drawing? The clock keeps running.'))return;
+      try{await partyPost('swap',payload);}catch(e){toast(e.message);}return;
+    }
     const emoji=event.target.dataset.react;
     if(emoji) return partyPost('react',{emoji,drawingId:state.drawing.id}).catch(e=>toast(e.message));
     if(event.target.id==='makeAvatar') {
@@ -1470,7 +1652,7 @@
       dialog.innerHTML='<h2>Draw yourself</h2><canvas width="128" height="128" id="faceCanvas"></canvas><button class="btn">Clear</button> <button class="btn btn--yellow" id="saveFace" disabled>Save</button> <button class="btn">Cancel</button>';
       document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
       const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),[clear,save,cancel]=dialog.querySelectorAll('button');
-      ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#202041';
+      ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle=state.you.color;
       const draw=e=>{ctx.lineTo(e.offsetX*128/canvas.clientWidth,e.offsetY*128/canvas.clientHeight);ctx.stroke();save.disabled=false;};
       canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(e.offsetX*128/canvas.clientWidth+.01,e.offsetY*128/canvas.clientHeight);draw(e);};
       canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))draw(e);};
@@ -1479,7 +1661,7 @@
       return;
     }
     const btn = event.target.closest('[data-heart]');
-    if (!btn || state.phase !== 'reveal' || btn.disabled) return;
+    if (!btn || !['choose','reveal'].includes(state.phase) || btn.disabled) return;
     const group = [...playMain.querySelectorAll('[data-heart]')];
     group.forEach(b => b.disabled = true);
     try { await partyPost('heart', {drawingId:state.drawing.id, answerId:btn.dataset.heart}); }

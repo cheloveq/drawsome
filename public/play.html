@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#17120f">
   <meta name="robots" content="noindex">
   <title>Play · Drawsome</title>
@@ -18,7 +18,7 @@
       <div class="play-bar">
         <a class="brand brand--light" href="/" aria-label="Drawsome home">drawsome<span>.</span></a>
         <div class="play-meta">
-          <span class="play-pill play-pill--room" id="roomPill">····</span>
+          <button type="button" class="play-pill play-pill--room" id="roomPill" aria-haspopup="dialog" title="Disconnect from room">····</button>
           <span class="play-pill play-pill--score" id="scorePill" hidden>0 pts</span>
           <span class="play-pill play-pill--timer" id="timerPill" hidden><strong data-time>--:--</strong></span>
         </div>
@@ -39,6 +39,51 @@
     <div class="conn-banner" id="connBanner" hidden>Reconnecting…</div>
   </div>
 
+  <dialog class="profileBox" id="renameBox" aria-labelledby="nameTitle">
+    <form id="renameForm"><h2 id="nameTitle">Change name</h2>
+      <input class="text-input" id="newName" aria-label="New name" maxlength="14" required autocomplete="off" autofocus>
+      <p role="alert" id="nameError"></p>
+      <button class="btn btn--yellow" id="saveName">Save name</button>
+      <button class="btn btn--ink" type="button" data-dismiss>Cancel</button>
+    </form>
+  </dialog>
+  <dialog class="profileBox" id="emojiBox" aria-labelledby="emojiTitle">
+    <h2 id="emojiTitle">Choose an emoji</h2><p>Picking one replaces your current avatar.</p>
+    <div id="emojiGrid"></div><p role="alert" id="emojiError"></p>
+    <button class="btn btn--ink" data-dismiss>Cancel</button>
+  </dialog>
+  <dialog class="profileBox" id="leaveBox" aria-labelledby="leaveTitle">
+    <h2 id="leaveTitle">Disconnect?</h2><p id="leaveInfo"></p>
+    <button class="btn btn--yellow" id="stayRoom" autofocus data-dismiss>Stay connected</button>
+    <button class="btn btn--ink" id="disconnectNow">Disconnect</button>
+  </dialog>
+  <template id="leadTemplate">
+    <fieldset id="leadPanel">
+      <legend>Lobby controls</legend>
+      <button type="button" class="btn" id="timingBtn">Timers</button>
+      <label>Game mode<select id="leadMode" name="mode">
+        <option value="classic">Classic</option><option value="speed">Speed Draw</option><option value="line">One Line</option><option value="blind">Blind Artist</option><option value="double">Double Trouble</option><option value="inside">Inside Jokes</option><option value="telephone">Telephone</option><option value="endless">Endless</option><option value="coop">Co-op</option>
+      </select></label>
+      <div class="leadPair">
+        <label>Rounds<select id="leadRounds" name="rounds"><option>1</option><option>2</option><option>3</option></select></label>
+        <label>Pace<select id="leadPace" name="pace"><option value="normal">Normal</option><option value="quick">Quick</option></select></label>
+      </div>
+      <label>Last Chance<input id="leadLast" name="lastChance" type="checkbox"></label>
+      <label>Keep it clean<input id="leadClean" name="clean" type="checkbox"></label>
+      <small>Turning this off allows cheeky prompts and Velvet After Dark in Shuffle.</small>
+      <label>Collect prompts<input id="leadCollect" name="enabled" type="checkbox"></label>
+      <label>Prompt review<select id="leadReview" name="moderator"></select></label>
+      <p role="status" id="leadStatus"></p>
+      <button class="btn btn--yellow" id="leadStart" disabled>Start game</button>
+    </fieldset>
+  </template>
+  <dialog id="leadConfirm" aria-labelledby="leadQuestion">
+    <h2 id="leadQuestion">Start the game?</h2>
+    <p id="leadSummary"></p>
+    <p>Anyone joining later will be in the audience.</p>
+    <button class="btn btn--yellow" id="leadGo">Yes, start game</button>
+    <button class="btn btn--ink" id="leadCancel" autofocus>Stay in lobby</button>
+  </dialog>
   <noscript>
     <div class="play-noscript">Drawsome needs JavaScript enabled to play. Open this page in your phone’s browser.</div>
   </noscript>
@@ -46,6 +91,8 @@
   <link rel="stylesheet" href="/css/gallery.css">
   <script src="/js/shared.js"></script>
   <script src="/js/gallery.js"></script>
+  <script src="/js/pacing.js"></script>
+  <script src="/js/zoom.js"></script>
   <script src="/js/play.js"></script>
 </body>
 </html>
