@@ -1,0 +1,1342 @@
+[
+  {
+    "text": "a raccoon applying for a loan",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a pigeon in a trench coat",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a toaster with a mohawk",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a shark brushing its teeth",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "an octopus doing taxes",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a knight afraid of ducks",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cat operating a forklift",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dragon on a treadmill",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a snail with a speeding ticket",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a llama at the DMV",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a detective who is a duck",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a jellyfish in a business meeting",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "an alien at a job interview",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a fish riding a bicycle",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a flamingo in flip-flops",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dinosaur with a tiny umbrella",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a squirrel hoarding pizza",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a walrus ordering coffee",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a pirate doing yoga",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a wizard who lost his wand",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a raccoon on a unicycle",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a potato with a passport",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a fox reading a map upside down",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a penguin wearing a suit of armor",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a T. rex trying to make a bed",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a crab playing the drums",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sloth running a marathon",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a frog in a bubble bath",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a chicken riding a Roomba",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dog who ate the homework",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cat burglar caught on camera",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bee with a tiny briefcase",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a yeti getting a haircut",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a mermaid on a treadmill",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a vampire at the beach",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a werewolf getting a manicure",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a robot planting a garden",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a ghost who forgot his keys",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a koala in a hurry",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a hippo in a ballet tutu",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a penguin selling lemonade",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a hedgehog hugging a balloon",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a duck in a police lineup",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a giraffe with a neck pillow",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a hamster piloting a submarine",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a turkey wearing a disguise",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a walrus playing the saxophone",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a llama in a phone booth",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a panda eating spaghetti",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cow jumping over the moon",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a fish in a business suit",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "an owl with a library card",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a penguin on a slip-and-slide",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a detective examining a sandwich",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a superhero changing a tire",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a wizard at the laundromat",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a robot who loves cake",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bear in a bubble bath",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a ghost trying to scare a cat",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a ninja ordering pizza",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a Viking on a scooter",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a knight riding a rocking horse",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a pirate afraid of the ocean",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dragon with a cold",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a T. rex at the dentist",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a giraffe in a convertible",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sloth with an espresso",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a crab in a hot air balloon",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a worm in a tuxedo",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a frog prince on a dating app",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a chicken on a skateboard",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cat in a mailroom",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dog at a fancy dinner",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a raccoon at a tea party",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a llama wearing roller skates",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a jellyfish at a campfire",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a mouse lifting a barbell",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a whale in a swimming pool",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a duck in a raincoat",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a turtle with a jetpack",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a pig in a mud spa",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a goat eating the guest list",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sheep in a phone booth",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bat at a sleepover",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a skunk at a perfume shop",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a hedgehog as a hairdresser",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a squirrel with a mortgage",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bear with a teddy bear",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cat reading a mystery novel",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a rabbit pulling a carrot",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a beaver building a tiny dam",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a penguin at a barbecue",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a flamingo at a job interview",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a seagull stealing fries",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a moose in a canoe",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dinosaur at a birthday party",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a raccoon washing its hands",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a squirrel on a sugar rush",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a chicken riding a bicycle",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bear trying to be invisible",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a snowman on a beach holiday",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sandwich with a secret",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a teacup with a grudge",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a vacuum cleaner running away",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a lamp afraid of the dark",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a couch that ate the remote",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a fridge with a midnight snack",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a suitcase that packed itself",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a phone with one percent battery",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cactus giving a hug",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a rocket made of cardboard",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a submarine in a bathtub",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a campfire telling ghost stories",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a mailbox full of spiders",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a lawn flamingo with a secret",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a traffic cone in a tuxedo",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a garden gnome on a rampage",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "an alarm clock begging for mercy",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a birthday cake with a plot twist",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sandwich making a phone call",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a vending machine eating a coin",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a paper airplane afraid of heights",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a balloon at a cactus convention",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "an umbrella in a wind tunnel",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a snow globe with a traffic jam",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a blender with a hangover",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a treadmill with trust issues",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a door that won’t let go",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a houseplant asking for water",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a to-do list on fire",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a tiny hat on a giant monster",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a robot vacuum with a secret",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a roller disco in a library",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a haunted washing machine",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a blindfolded archer",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a treasure map with bad directions",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a monster under a tiny bed",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a ghost in a washing machine",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a hot dog eating contest with a dog",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cat stuck in a tissue box",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sneeze at the worst time",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a first date at a haunted house",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a surprise party for a goldfish",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "the world’s worst magician",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bank robbery with a group hug",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bull in a china shop, sort of",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "the last slice of pizza",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a snowball fight in July",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a robot’s first day of school",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a family reunion on a roller coaster",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a cowboy who lost his horse",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a spaceship in a drive-thru",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a pirate’s terrible secret",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a knight’s online dating profile",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a detective’s worst day",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a wizard’s grocery run",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a superhero’s day off",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dragon’s first driving lesson",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a vampire’s dentist appointment",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a ghost’s performance review",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a mummy unwrapping a gift",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a werewolf at a job interview",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a giant rubber duck on the loose",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a traffic jam of snails",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a penguin on a roller coaster",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a sloth late for a meeting",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a raccoon in a police sketch",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a wizard stuck in a vending machine",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a dragon who collects stamps",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a ghost’s first day at the gym",
+    "tone": "clean",
+    "kind": "standard"
+  },
+  {
+    "text": "a bad hangover disguised as a person",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a suspiciously flirty vacuum cleaner",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a raccoon’s criminal record",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "the devil’s terrible poker face",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a flamingo’s walk of shame",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a ghost’s online dating profile",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a werewolf’s bikini wax",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a hangry Godzilla",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a demon’s customer service survey",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a goblin’s pyramid scheme",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "Satan’s first day at yoga",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a wizard’s questionable search history",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a sugar daddy potato",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a very guilty-looking sausage",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a snake’s terrible divorce",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a suspicious bulge in a sleeping bag",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a bad breakup over text",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a squirrel’s secret stash",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a king’s embarrassing rash",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a toga party gone wrong",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a suspiciously sweaty cheese",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a pirate’s secret shame",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a cowboy’s questionable online purchase",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a robot’s secret fan account",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a nun’s poker face",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a goblin’s bachelorette party",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a monster’s bad tattoo",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a vampire’s guilty pleasure",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a sloth’s side hustle",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a frog’s secret second family",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a haunted sock drawer",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a llama’s night out gone wrong",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a clown’s divorce settlement",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a mime’s secret diary",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a llama in a compromising position",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a gopher’s gambling problem",
+    "tone": "spicy",
+    "kind": "standard"
+  },
+  {
+    "text": "a detective who is also the murderer",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a wizard who peaked in high school",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a ghost who is afraid of the dark",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a superhero whose only power is coupons",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a pirate who gets seasick",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a knight whose armor is just a hoodie",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a love story between a sock and a dryer",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a dragon who is a hypochondriac",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a cat’s midlife crisis",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a robot’s emotional support human",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a bank robber waiting for the bus",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a mermaid’s first day at the office",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a vampire’s garlic festival",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a werewolf’s bad haircut",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a dinosaur’s tiny arms, big dreams",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a ghost’s surprise birthday party",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a zombie’s first marathon",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a magician’s failed assistant",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a spy who forgot the password",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a baker’s darkest secret",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a cowboy’s existential crisis",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a wizard’s return policy",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a clown’s day off",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a superhero’s HR complaint",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a monster’s first sleepover",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a squirrel’s will and testament",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a penguin’s secret identity",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a sloth’s motivational speech",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a ghost town’s tourist brochure",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a giant’s tiny apartment",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a knight’s Yelp review",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a pirate’s retirement plan",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a dragon’s first babysitting job",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a goblin’s wedding speech",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a scarecrow’s acting career",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a mummy’s skincare routine",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "an alien’s misunderstanding of socks",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a time traveler stuck in a meeting",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a psychic who didn’t see it coming",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a toast at the wrong wedding",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "an octopus who can’t multitask",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a werewolf’s spa day",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a villain’s customer loyalty card",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a king who lost his crown in a bet",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a dragon’s awkward family dinner",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a ghost’s terrible job interview",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a robot’s first haiku",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a snowman’s summer internship",
+    "tone": "clean",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a hangover’s first day as CEO",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a demon’s employee of the month",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a goblin’s get-rich-quick seminar",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a wizard’s incognito browser history",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a vampire’s beach bod",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a ghost’s walk of shame",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a sloth’s pyramid scheme",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a frog’s secret third family",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a pirate’s questionable massage",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a monster’s tramp stamp",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a clown’s prenup",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a llama’s scandalous selfie",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "a nun’s wild bachelorette party",
+    "tone": "spicy",
+    "kind": "lastChance"
+  },
+  {
+    "text": "the devil’s side hustle",
+    "tone": "spicy",
+    "kind": "lastChance"
+  }
+]

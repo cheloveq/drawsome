@@ -1,0 +1,13 @@
+#audioPanel {width:min(92vw,460px);max-height:92dvh;margin:auto;padding:clamp(16px,3vw,26px);border:3px solid #231b33;border-radius:24px;color:#231b33;background:#fff9e9;box-shadow:0 6px #231b33;overflow:auto}
+#audioPanel::backdrop {background:#151023b8}
+#audioPanel header,#audioMix label {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#audioTitle {font-size:1.75rem;margin:0}
+#audioPanel p {font-size:.92rem;line-height:1.35;margin:8px 0;color:#564e62}
+#audioPanel button {background:#231b33;color:white;border:2px solid #231b33;border-radius:14px;padding:8px 16px;font-weight:800;min-height:44px;cursor:pointer}
+#audioPanel #hearRules {background:#ffcf48;color:#231b33;width:100%;margin-top:12px}
+#audioMix label {min-height:44px;font-weight:750;border-top:1px solid #231b3322;cursor:pointer}
+#audioMix input {cursor:pointer;accent-color:#5142c5;margin:0;width:22px;height:22px}
+#audioMix input[type=range] {flex:1;min-width:55px;max-width:48%;height:34px;margin-left:auto}
+#audioMix output {font-size:.9rem;font-variant-numeric:tabular-nums;width:4ch;text-align:right}
+#audioPanel :disabled {opacity:.55;cursor:not-allowed}
+#audioPanel :focus-visible {outline:3px solid #2f6bff;outline-offset:3px}

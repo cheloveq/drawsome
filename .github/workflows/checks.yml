@@ -1,0 +1,26 @@
+name: Gameplay checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+# Fixed commands only; no event text, deployment credentials or write permissions.
+permissions:
+  contents: read
+jobs:
+  gameplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Node game flow
+        run: npm test
+      - name: Check Worker bundle without deploying
+        run: npm run deploy:worker -- --dry-run

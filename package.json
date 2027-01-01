@@ -1,0 +1,23 @@
+{
+  "name": "drawsome",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Drawsome — a party game of bad art and good lies. One big screen, everyone else on their phone.",
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev:worker": "wrangler dev --ip 127.0.0.1 --port 8787 --infer-origin-from-routes false",
+    "deploy:worker": "wrangler deploy",
+    "test": "node tests/smoke.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "test:full": "node tests/full-table.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17120f">
+  <meta name="robots" content="noindex">
+  <title>Play · Drawsome</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/play.css">
+  <link rel="stylesheet" href="/css/table.css">
+</head>
+<body class="play-page">
+  <div class="phone" id="phoneApp" data-view="boot">
+    <header class="play-head" id="playHead" hidden>
+      <div class="play-bar">
+        <a class="brand brand--light" href="/" aria-label="Drawsome home">drawsome<span>.</span></a>
+        <div class="play-meta">
+          <span class="play-pill play-pill--room" id="roomPill">····</span>
+          <span class="play-pill play-pill--score" id="scorePill" hidden>0 pts</span>
+          <span class="play-pill play-pill--timer" id="timerPill" hidden><strong data-time>--:--</strong></span>
+        </div>
+      </div>
+      <div class="play-progress" id="timerBar" hidden><i data-bar></i></div>
+    </header>
+
+    <main class="play-main" id="playMain" aria-busy="true">
+      <section class="play-loading">
+        <p class="p-kicker">Drawsome</p>
+        <h1>Finding your seat…</h1>
+      </section>
+    </main>
+
+    <div id="pausedNotice" role="status" hidden style="position:fixed;inset:0;z-index:100;background:#17120ff5;color:var(--cream);text-align:center;padding-top:34dvh;font-size:1.15rem"><strong style="display:block;color:var(--yellow);font-size:2rem">Game paused</strong><b id="timeHeld" style="font: bold 3rem monospace"></b><p>Waiting for the host to resume.</p></div>
+    <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+    <div class="conn-banner" id="connBanner" hidden>Reconnecting…</div>
+  </div>
+
+  <noscript>
+    <div class="play-noscript">Drawsome needs JavaScript enabled to play. Open this page in your phone’s browser.</div>
+  </noscript>
+
+  <link rel="stylesheet" href="/css/gallery.css">
+  <script src="/js/shared.js"></script>
+  <script src="/js/gallery.js"></script>
+  <script src="/js/play.js"></script>
+</body>
+</html>

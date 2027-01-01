@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7efdf">
+  <meta name="description" content="Drawsome is a party game of terrible drawings and very convincing lies. One screen hosts, everyone else plays on their phone.">
+  <title>Drawsome — draw it wrong, lie about it, win big</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body class="landing-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <a class="brand" href="/" aria-label="Drawsome home">drawsome<span>.</span></a>
+    <p class="site-head__tag">a party game of bad art &amp; good lies</p>
+    <a class="site-head__link" href="#how">How it works</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__star" aria-hidden="true">✶</span> 2–8 players · 1 shared screen</p>
+        <h1 id="hero-title">Draw it wrong.<br><span class="hl">Lie</span> about it.</h1>
+        <p class="hero__lede">Sketch a secret prompt. Invent titles for your friends’ drawings. Can you spot the real one?</p>
+
+        <div class="hero__actions">
+          <button class="btn btn--yellow btn--big" id="hostBtn" type="button">
+            <span class="btn-label">Host a game</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <form class="join-box" id="joinForm" novalidate>
+            <label class="join-box__label" for="codeInput">Got a code? Join a room</label>
+            <div class="join-box__row">
+              <input class="join-box__input" id="codeInput" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="ABCD" aria-label="Four letter room code">
+              <button class="join-box__btn" type="submit">Join <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="join-box__error" id="joinError" role="alert" hidden></p>
+          </form>
+        </div>
+
+        <p class="hero__hint">Host on a laptop or TV. Everyone plays on a phone, including the host. No account needed.</p>
+      </div>
+
+      <div class="hero-art" aria-label="A sample Drawsome round: a drawing of a raccoon in a tie holding a briefcase, with the prompt 'a raccoon applying for a loan' and three answer cards.">
+        <div class="hero-art__stage" aria-hidden="true">
+          <div class="art-blob art-blob--yellow"></div>
+          <div class="art-blob art-blob--teal"></div>
+
+          <div class="art-paper">
+            <span class="tape tape--tl"></span>
+            <span class="tape tape--tr"></span>
+            <div class="art-paper__meta"><span>exhibit A</span><span>do not judge</span></div>
+            <svg class="art-drawing" viewBox="0 0 460 380" role="img" aria-label="A wobbly drawing of a raccoon in a shirt and tie holding a briefcase">
+              <g fill="none" stroke="#1b1611" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+                <path d="M126 328 C94 320 58 298 68 266 C78 236 116 242 113 272 C111 296 136 306 154 306" fill="#a8adb4"/>
+                <path d="M72 277 C84 262 100 262 111 273" stroke-width="5"/>
+                <path d="M154 218 C142 254 128 302 120 350 C178 362 280 360 332 346 C320 296 306 246 292 216 C258 198 190 200 154 218 Z" fill="#fffdf7"/>
+                <path d="M196 212 L223 252 L250 212"/>
+                <path d="M223 246 L208 272 L223 334 L238 272 Z" fill="#ff6252"/>
+                <path d="M206 334 L223 354 L240 334"/>
+                <path d="M300 250 C326 266 344 288 358 312"/>
+                <rect x="330" y="305" width="108" height="68" rx="11" fill="#ffc53d" transform="rotate(-4 384 339)"/>
+                <path d="M356 306 C356 280 392 280 394 307"/>
+                <path d="M365 306 L365 322 M408 306 L408 322" stroke-width="5"/>
+                <circle cx="365" cy="322" r="4" fill="#1b1611" stroke="none"/>
+                <circle cx="408" cy="322" r="4" fill="#1b1611" stroke="none"/>
+                <path d="M130 102 L164 64 L174 114" fill="#a8adb4"/>
+                <path d="M334 102 L302 64 L292 114" fill="#a8adb4"/>
+                <path d="M134 150 C134 96 178 68 232 68 C288 68 330 98 330 150 C330 206 290 240 234 240 C178 240 134 206 134 150 Z" fill="#cdd1d6"/>
+                <path d="M150 150 C166 126 202 132 218 154 C204 180 164 182 150 150 Z" fill="#3a3a3c" stroke-width="5"/>
+                <path d="M318 150 C302 126 266 132 250 154 C264 180 304 182 318 150 Z" fill="#3a3a3c" stroke-width="5"/>
+                <circle cx="184" cy="152" r="9" fill="#fffdf7" stroke-width="3"/>
+                <circle cx="186" cy="153" r="4" fill="#1b1611" stroke="none"/>
+                <circle cx="284" cy="152" r="9" fill="#fffdf7" stroke-width="3"/>
+                <circle cx="282" cy="153" r="4" fill="#1b1611" stroke="none"/>
+                <path d="M204 188 C204 168 262 168 262 188 C262 214 242 224 233 224 C224 224 204 214 204 188 Z" fill="#f5efe4" stroke-width="5"/>
+                <path d="M221 186 C225 179 241 179 245 186 C245 194 237 198 233 198 C229 198 221 194 221 186 Z" fill="#1b1611" stroke="none"/>
+                <path d="M233 198 L233 205 M214 204 C222 212 229 208 233 205 C238 208 246 212 253 204" stroke-width="5"/>
+                <path d="M196 192 L166 186 M198 202 L170 206 M270 192 L300 186 M268 202 L296 206" stroke-width="4"/>
+                <path d="M342 120 C350 132 350 142 342 148 C334 142 334 132 342 120 Z" fill="#6aa7ff" stroke-width="4"/>
+                <path d="M372 62 l4 -14 l6 12 l13 -4 l-8 12 l10 10 l-14 -2 l-6 13 l-3 -14 l-14 -1 z" fill="#ffc53d" stroke-width="4"/>
+                <path d="M64 100 C72 92 82 92 90 100 M76 86 C76 96 76 100 76 108" stroke-width="4"/>
+              </g>
+              <text x="12" y="366" fill="#1b1611" font-family="Caveat, cursive" font-size="30" font-weight="700" transform="rotate(-3 12 366)">hire me?</text>
+            </svg>
+          </div>
+
+          <div class="art-prompt">
+            <span class="art-prompt__label">Your secret prompt</span>
+            <p>a raccoon applying for a loan</p>
+            <span class="art-prompt__time">◷ 1:30 to draw</span>
+          </div>
+
+          <div class="art-answers">
+            <div class="art-answers__head"><span>What is this?</span><span>3 answers</span></div>
+            <div class="art-answer art-answer--real">
+              <span class="art-answer__key">A</span>
+              <span class="art-answer__text">a raccoon applying for a loan</span>
+              <span class="art-answer__tag">the real one</span>
+            </div>
+            <div class="art-answer">
+              <span class="art-answer__key">B</span>
+              <span class="art-answer__text">a business goose</span>
+              <span class="art-answer__tag art-answer__tag--gain">+500 to Maya</span>
+            </div>
+            <div class="art-answer">
+              <span class="art-answer__key">C</span>
+              <span class="art-answer__text">tax evasion, but cute</span>
+              <span class="art-answer__tag">nobody bit</span>
+            </div>
+          </div>
+
+          <div class="art-sticker">
+            <span>no art degree required</span>
+          </div>
+
+          <svg class="art-arrow" viewBox="0 0 90 70" aria-hidden="true">
+            <path d="M5 58 C22 28 48 18 78 22 M66 9 L80 22 L62 32" fill="none" stroke="#1b1611" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>NO DRAWING SKILL REQUIRED</span><i>✶</i><span>A GOOD LIE GOES FAR</span><i>✶</i><span>YOUR FRIENDS ARE THE WORST</span><i>✶</i><span>PHONES OUT, DIGNITY DOWN</span><i>✶</i>
+        <span>NO DRAWING SKILL REQUIRED</span><i>✶</i><span>A GOOD LIE GOES FAR</span><i>✶</i><span>YOUR FRIENDS ARE THE WORST</span><i>✶</i><span>PHONES OUT, DIGNITY DOWN</span><i>✶</i>
+      </div>
+    </div>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="how__head">
+        <div>
+          <p class="kicker">The whole game</p>
+          <h2 id="how-title">Four steps. <span class="how__squiggle">Zero dignity.</span></h2>
+        </div>
+        <p class="how__aside">Short on time?<br>One round, Quick pace, Last Chance off.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num" aria-hidden="true">01</span>
+          <span class="step__dot step__dot--yellow" aria-hidden="true"></span>
+          <h3>Get a weird phrase</h3>
+          <p>Everyone gets a secret prompt on their phone. It will make no sense. That is the point.</p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">02</span>
+          <span class="step__dot step__dot--teal" aria-hidden="true"></span>
+          <h3>Draw it badly</h3>
+          <p>You’ve got 90 seconds, or 40 on Quick. Three shades of ink. No letters or numbers.</p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">03</span>
+          <span class="step__dot step__dot--coral" aria-hidden="true"></span>
+          <h3>Write a bluff</h3>
+          <p>Invent a believable title for someone else’s drawing. When yours comes up, keep a straight face.</p>
+        </li>
+        <li class="step">
+          <span class="step__num" aria-hidden="true">04</span>
+          <span class="step__dot step__dot--purple" aria-hidden="true"></span>
+          <h3>Vote for the truth</h3>
+          <p>Tap the title you think is real. Your vote is final. Artists sit out on their own drawings.</p>
+        </li>
+      </ol>
+
+      <div class="scoring">
+        <div class="scoring__title">
+          <span class="scoring__arrow" aria-hidden="true">↳</span>
+          <p>How scoring actually works</p>
+        </div>
+        <ul class="scoring__list">
+          <li><strong>+1,000</strong><span>for the real answer</span></li>
+          <li><strong>+1,000</strong><span>to the artist per correct guess</span></li>
+          <li><strong>+500</strong><span>per voter your lie hooks</span></li>
+          <li class="scoring__double"><strong>×2</strong><span>everything in Last Chance</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pack" aria-labelledby="pack-title">
+      <div class="pack__copy">
+        <p class="kicker">Before you start</p>
+        <h2 id="pack-title">You bring the phones.<br>We’ll bring the bad ideas.</h2>
+      </div>
+      <ul class="pack__list">
+        <li><span class="pack__icon" aria-hidden="true">◉</span><span><strong>One big screen</strong> A laptop, TV or tablet for the host.</span></li>
+        <li><span class="pack__icon" aria-hidden="true">▯</span><span><strong>2–8 players</strong> Play as a pair or compete with three or more.</span></li>
+        <li><span class="pack__icon" aria-hidden="true">⌁</span><span><strong>One phone each</strong> Scan the QR code or open an invite link.</span></li>
+      </ul>
+      <button class="btn btn--ink btn--big" id="hostBtnBottom" type="button">Host a game <span aria-hidden="true">→</span></button>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="site-foot__brand">
+      <span class="brand brand--light">drawsome<span>.</span></span>
+      <p>An original party game of bad art and good lies. No app, no accounts, no drawing talent.</p>
+    </div>
+    <p class="site-foot__fine">268 original prompts · 1–3 rounds · optional double-points finale</p>
+  </footer>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+</html>
