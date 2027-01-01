@@ -498,8 +498,9 @@
   display: grid;
   place-items: center;
   width: 21%;
+  min-width: 78px;
   aspect-ratio: 1;
-  padding: 11%;
+  container-type: inline-size;
   border: 2.5px solid var(--ink);
   border-radius: 50%;
   background: var(--coral);
@@ -508,8 +509,10 @@
 }
 
 .art-sticker span {
+  max-width: 80%;
+  text-wrap: balance;
   font-family: var(--font-display);
-  font-size: clamp(0.52rem, 0.78vw, 0.74rem);
+  font-size: clamp(0.52rem, 11cqi, 0.74rem);
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: 0.035em;
